@@ -32,7 +32,14 @@ BRUTE_LANG = {"P1001": "python", "P1022": "python", "P1026": "python",
               "P1053": "python", "P1054": "python", "P1055": "python",
               "P1056": "python", "P1057": "python", "P1058": "python",
               "P1060": "python", "P1061": "python", "P1062": "python",
-              "P1063": "python", "P1064": "python"}
+              "P1063": "python", "P1064": "python",
+              "P1065": "python", "P1066": "python", "P1067": "python",
+              "P1068": "python", "P1069": "python", "P1070": "python",
+              "P1071": "python", "P1072": "python", "P1073": "python",
+              "P1074": "python", "P1075": "python", "P1076": "python",
+              "P1077": "python", "P1078": "python", "P1079": "python",
+              "P1080": "python", "P1081": "python", "P1082": "python",
+              "P1083": "python", "P1084": "python"}
 BRUTE_EXT = {"P1001": ".py"}
 
 
@@ -139,6 +146,46 @@ def scale_inputs(pid):
         return base[:40], "n≤6 全量（递归枚举全部相邻聚合顺序，不假装覆盖 n≤100）"
     if pid == "P1064":
         return base[:40], "m≤10 全量（枚举 2^m 子集 + 显式主件依赖检查，不假装覆盖 m≤60）"
+    if pid == "P1065":
+        return base[:40], "m,n≤4 全量（显式已占用区间列表对时间轴逐格标记）"
+    if pid == "P1066":
+        return base[:40], "k≤5、w≤60 全量（逐位 DP 构造严格递增串对组合数公式）"
+    if pid == "P1067":
+        return base[:40], "题面内全量（token 列表拼接对逐项拼串）"
+    if pid == "P1068":
+        return base[:40], "n≤30 全量（分数桶计数对一次全排序）"
+    if pid == "P1069":
+        return base[:40], "m1≤100、m2≤6 全量（直接模拟 S^t 被 M 整除，不假装覆盖 m2≤10000）"
+    if pid == "P1070":
+        return base[:40], "n≤6、m≤7、p≤4 全量（递归记忆化对正向填表 DP）"
+    if pid == "P1071":
+        return base[:40], "题面内全量（dict + 集合基数对双向数组映射）"
+    if pid == "P1072":
+        return base[:40], "b1≤3000 全量（逐个枚举全部正整数对约数试除）"
+    if pid == "P1073":
+        return base[:40], "n≤7、m≤12 全量（Bellman-Ford 逐边松弛对队列松弛）"
+    if pid == "P1074":
+        return base[:40], "合法终盘挖 2..5 空全量（行优先显式检查 DFS 对位掩码最少候选 DFS）"
+    if pid == "P1075":
+        return base[:40], "题面内全量（反向枚举最大小因子对正向最小因子）"
+    if pid == "P1076":
+        return base[:40], "N,M≤5、x≤200 全量（逐步走房间计数对取模定位）"
+    if pid == "P1077":
+        return base[:40], "n,m≤8、a_i≤5 全量（枚举全部组合对一维 DP）"
+    if pid == "P1078":
+        return base[:40], "N≤6、K≤4 全量（BFS 状态搜索对 DFS；疑似错题如实标注）"
+    if pid == "P1079":
+        return base[:40], "题面内全量（26×26 查表反解对密钥位移算术）"
+    if pid == "P1080":
+        return base[:40], "n≤6 全量（枚举全部 n! 排列对贪心 + 手写高精度）"
+    if pid == "P1081":
+        return base[:40], "n≤11、x≤60、m≤4 全量（逐步模拟对有序集合 + 倍增跳轮）"
+    if pid == "P1082":
+        return base[:40], "b≤5000 全量（逐个枚举 x 对扩展欧几里得）"
+    if pid == "P1083":
+        return base[:40], "n,m≤12 全量（逐订单逐天显式模拟对差分 + 二分）"
+    if pid == "P1084":
+        return base[:40], "n≤8、m≤3 全量（指数枚举检查点分配对二分 + 倍增 + 贪心）"
     return base[:40], "题面内全量（本题朴素算法多项式时间）"
 
 
