@@ -9,6 +9,7 @@
   4. 原文链接、内容签名、题面证据无缺项
   5. 发布队列 confirmed 全 false，且不出现凭据明文
   6. 难度顺序.md 与 难度顺序.json 一致
+  7. **每题难度逐字等于洛谷官方台账 difficulty**（防止又滑回自定分档）；变异必须抓到
 """
 import json
 import os
@@ -33,7 +34,7 @@ def strip_leading_comments(text):
 def check():
     idx = json.load(open(os.path.join(PACK, "难度顺序.json"), encoding="utf-8"))
     rows = idx["顺序"]
-    errs = []
+    _, errs = _check_rows(idx)
     if len(rows) != idx["题目数"]:
         errs.append("题目数不一致")
     # 2. 单调
@@ -115,6 +116,12 @@ def mutation_check():
     rows, errs = _check_rows(idx)
     caught.append(any("签名异常" in e for e in errs))
     idx["顺序"][0]["代码签名"] = backup2
+    # 变异④：把某题难度伪装成自定值（与官方台账不符）
+    backup3 = idx["顺序"][0]["难度"]
+    idx["顺序"][0]["难度"] = 3
+    _, errs = _check_rows(idx)
+    caught.append(any("难度不等于官方" in e for e in errs))
+    idx["顺序"][0]["难度"] = backup3
     # 变异③：队列里塞一个 confirmed=true
     obp = os.path.join(PACK, "发布队列", "outbox.json")
     ob = json.load(open(obp, encoding="utf-8"))
@@ -130,6 +137,17 @@ def mutation_check():
 def _check_rows(idx):
     rows = idx["顺序"]
     errs = []
+    official = json.load(open(os.path.join(ROOT, "site", "data", "official_difficulty.json"),
+                              encoding="utf-8"))["题目"]
+    for r in rows:
+        o = official.get(r["pid"])
+        if o is None:
+            errs.append("官方台账缺题: " + r["pid"])
+        elif r.get("难度") != o["官方难度"]:
+            errs.append("难度不等于官方 difficulty: %s (%r ≠ %r)" %
+                        (r["pid"], r.get("难度"), o["官方难度"]))
+        elif r.get("难度名") != o["难度名"]:
+            errs.append("难度名不符: " + r["pid"])
     prev = None
     for r in rows:
         if prev is not None and r["难度"] > prev["难度"]:
@@ -145,7 +163,7 @@ if __name__ == "__main__":
     rows, errs = check()
     if "--check" in sys.argv:
         mut = mutation_check()
-        print("[pack] 自检 %d 题 | 错误 %d | 变异抓到 %d/3" % (len(rows), len(errs), sum(mut)))
+        print("[pack] 自检 %d 题 | 错误 %d | 变异抓到 %d/4" % (len(rows), len(errs), sum(mut)))
         for e in errs[:20]:
             print("  ✗", e)
         ok = not errs and all(mut)

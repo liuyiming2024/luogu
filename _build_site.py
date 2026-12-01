@@ -689,6 +689,7 @@ print(f"LOCAL_LUOGU 层：资产 {len(_mini)} 条数据 · {len(_cases)} 个测�
 
 # ============================================================ 小号发布包索引页（从难到易）
 # 最终要求 2026-12-01：题目从难到易、部分分解法递进、注释题解放进 std、专栏/题单/主题讲解。
+# 2026-12-01 后续：难度改用洛谷官方 difficulty（contentOnly 原文逐字），不再用本仓库自定分档。
 # 页面纯静态、内容内联、零 fetch；重生成站点时随主流程一起刷新。
 _pack_dir = os.path.join(REPO, "06_小号发布包")
 _pack_json = os.path.join(_pack_dir, "难度顺序.json")
@@ -700,19 +701,25 @@ if os.path.exists(_pack_json):
         _ap = os.path.join(REPO, _r["专栏文章"])
         _art = open(_ap, encoding="utf-8").read() if os.path.exists(_ap) else ""
         _items.append({"d": _r["前缀"], "pid": _r["pid"], "title": _r["标题"],
-                       "lv": _r["难度"], "th": _r["主题"],
-                       "url": _r["原文链接"], "std": _r["std"], "art": _art})
+                       "lv": _r["难度"], "dn": _r["难度名"], "co": _r["颜色"],
+                       "th": _r["主题"], "url": _r["原文链接"],
+                       "std": _r["std"], "art": _art})
     _pack_html = f'''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>小号发布包 · 从难到易</title>
 <link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/local.css"></head>
 <body data-page="pack"><main class="wrap">
 <h1>小号发布包 · 从难到易</h1>
-<p class="hint">纯静态 · 内容内联 · 零外网请求 · 题目按本仓库自定难度分档（非洛谷官方难度）排列</p>
+<p class="hint">纯静态 · 内容内联 · 零外网请求 · 按<strong>洛谷官方难度</strong> difficulty 7→1 从难到易排列</p>
 <div class="ll-sec"><h2>怎么读</h2><div class="ll-card">
 <p>每道题有：① <strong>STD + 注释题解</strong>（注释就写在 std 里）；② 专栏文章；③ 主题题单；④ 主题讲解。</p>
 <p>每篇都给「第 0 级题面直译朴素 → 第 1 级瓶颈 → 第 2 级优化 → 第 3 级最终 STD」四层递进，方便按部分分往上走。</p>
 <p>内容已备好，<strong>未发布、未授权</strong>；发布队列 confirmed 全为 false。原文链接与内容签名逐题保留。</p>
+<p><strong>难度来源</strong>：逐字取自 118 份 <code>contentOnly</code> 原文的 <code>data.problem.difficulty</code>，
+台账 <code>data/official_difficulty.json</code>；本仓库不自行分档、不凭记忆填值。
+档位：1 入门 / 2 普及− / 3 普及提高− / 4 普及+提高 / 5 提高+省选− / 6 省选NOI− / 7 NOI+。
+洛谷帮助中心更新日志提到新增「提高（青题）」档，本题库取回原文仍是 1~7，按取回时口径如实登记。</p>
+<p>档位分布：{" · ".join("%s 档 %d 题" % (k, _pj["档位分布"][k]) for k in sorted(_pj["档位分布"], key=int, reverse=True))}</p>
 </div></div>
 <div id="ll-pack-list"></div>
 </main><div class="ll-foot wrap">本地版、轻量版 luogu · 版权归原作者及洛谷所有 ·
@@ -726,7 +733,8 @@ if os.path.exists(_pack_json):
   window.LL_PACK.forEach(function(x){{
     h+='<details style="margin:10px 0;border-bottom:1px solid #e5e6eb;padding-bottom:8px">'
       +'<summary style="cursor:pointer"><strong>'+x.d+' · '+x.pid+' '+x.title+'</strong>'
-      +' <span class="hint">难度 '+x.lv+'/5 · '+x.th+'</span></summary>'
+      +' <span class="hint"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:'+x.co+'"></span> '
+      +'洛谷官方难度 '+x.lv+'/7 · '+x.dn+' · '+x.th+'</span></summary>'
       +'<div style="padding:8px 0"><p><a href="'+x.url+'" rel="noopener">洛谷原题 ↗</a> · '
       +'仓库内：<code>'+x.std+'</code></p><pre style="white-space:pre-wrap;font:inherit;line-height:1.55">'
       +x.art.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</pre></div></details>';
@@ -742,6 +750,6 @@ if os.path.exists(_pack_json):
     if "pack.html" not in _t2:
         _t2 = _t2.replace('<h2>归档资料</h2><ul class="links">',
             '<h2>归档资料</h2><ul class="links">'
-            '<li><a href="pack.html">小号发布包（118 题 · 从难到易 · 部分分递进）</a></li>')
+            '<li><a href="pack.html">小号发布包（118 题 · 洛谷官方难度从难到易 · 部分分递进）</a></li>')
         open(_ix, "w", encoding="utf-8").write(_t2)
     print(f"PACK 页：{len(_items)} 题已内联 · 首页入口已挂")

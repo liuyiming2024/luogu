@@ -311,6 +311,20 @@ def main():
         print("    口径：403 可能是出口策略网关默认拒绝；Actions 出口实测可取回正文(HTTP 200)，")
         print("          Pages 经另一通道可读 → 不能把沙盒 403 当成站点不可达。")
 
+    # 9 第19条：难度必须用洛谷官方 difficulty，不得滑回自定分档
+    _od = p("site/data/official_difficulty.json")
+    if not os.path.exists(_od):
+        fail.append("缺官方难度台账")
+        print("  ✗ 官方难度台账缺失")
+    else:
+        _j = json.load(open(_od, encoding="utf-8"))
+        _rows = _j.get("题目", {})
+        _ok = (len(_rows) == 118
+               and all(0 <= r.get("官方难度", -1) <= 7 and r.get("难度名")
+                       and r.get("来源", "").startswith("题库原文") for r in _rows.values()))
+        print(f"  {'✓' if _ok else '✗'} 第19条：洛谷官方难度台账 {len(_rows)} 题 · difficulty 逐字取自 contentOnly 原文（非自定分档）")
+        if not _ok: fail.append("官方难度台账不完整")
+
     print("\n结论：", "PASS · 无阻塞性架构障碍（硬障碍已用外部执行端适配器规避）"
           if not fail else "FAIL · " + str(fail))
     return 0 if not fail else 1
