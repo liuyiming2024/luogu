@@ -14,9 +14,13 @@ verify_std.py 用它核对每个用例；题面样例单独固定入表。
 """
 import random
 
+from gen20 import PIDS as _G20_PIDS, check as _g20_check, gen as _g20_gen
+
 # 机读范围：与题面存档「说明提示」逐字对应
 RANGE = {
-    "P1001": {"keys": ["a", "b"], "lo": -10**9, "hi": 10**9,
+        "P1115": {}, "P1116": {}, "P1117": {}, "P1118": {}, "P1119": {}, "P1120": {}, "P1121": {}, "P1122": {}, "P1123": {}, "P1124": {},
+    "P1125": {}, "P1126": {}, "P1127": {}, "P1128": {}, "P1129": {}, "P1130": {}, "P1131": {}, "P1132": {}, "P1133": {}, "P1134": {},
+"P1001": {"keys": ["a", "b"], "lo": -10**9, "hi": 10**9,
               "引用": "∣a∣,∣b∣≤10^9"},
     "P1421": {"keys": ["a", "b"], "a": (0, 10**4), "b": (0, 9),
               "引用": "0≤a≤10^4,0≤b≤9"},
@@ -42,6 +46,12 @@ RANGE = {
     "P1070": {}, "P1071": {}, "P1072": {}, "P1073": {}, "P1074": {},
     "P1075": {}, "P1076": {}, "P1077": {}, "P1078": {}, "P1079": {},
     "P1080": {}, "P1081": {}, "P1082": {}, "P1083": {}, "P1084": {},
+    "P1085": {}, "P1086": {}, "P1087": {}, "P1088": {}, "P1089": {},
+    "P1090": {}, "P1091": {}, "P1092": {}, "P1093": {}, "P1094": {},
+    "P1095": {}, "P1096": {}, "P1097": {}, "P1098": {}, "P1099": {},
+    "P1100": {}, "P1101": {}, "P1102": {}, "P1103": {}, "P1104": {},
+    "P1105": {}, "P1106": {}, "P1107": {}, "P1108": {}, "P1109": {},
+    "P1110": {}, "P1111": {}, "P1112": {}, "P1113": {}, "P1114": {},
     "P1002": {"n": (1, 20), "m": (1, 20), "horse": (0, 20),
               "保证": "起点不是马的控制点",
               "引用": "1≤n,m≤20,0≤ 马的坐标 ≤20"},
@@ -111,6 +121,56 @@ SPEC = {
     "P1082": {"count": 40, "bounds": "2≤a,b≤2×10^9 且保证有解；对拍限 b≤5000"},
     "P1083": {"count": 40, "bounds": "n,m≤10^6；对拍限 n,m≤12"},
     "P1084": {"count": 40, "bounds": "n≤5×10^4、军队不在首都；对拍限 n≤8、m≤3"},
+    "P1085": {"count": 40, "bounds": "7 行，每行两个 <10 的非负整数"},
+    "P1086": {"count": 40, "bounds": "M,N≤20、K≤1000、P≤500 且非零花生数互不相同；对拍限 M,N≤5"},
+    "P1087": {"count": 40, "bounds": "0≤N≤10、01 串长 2^N；对拍限 N≤6"},
+    "P1088": {"count": 40, "bounds": "N≤10000、M≤100 且结果不超 N!；对拍限 N≤7"},
+    "P1089": {"count": 40, "bounds": "12 行，每行 <350 的非负整数"},
+    "P1090": {"count": 40, "bounds": "n≤10^4、a_i≤2×10^4；对拍限 n≤9"},
+    "P1091": {"count": 40, "bounds": "2≤n≤100、身高 130..230；对拍限 n≤10"},
+    "P1092": {"count": 40, "bounds": "n≤26、三行 n 位大写串且 n 字母全出现、唯一解；对拍限 n≤5"},
+    "P1093": {"count": 40, "bounds": "5≤n≤300、成绩 0..100；对拍限 n≤12"},
+    "P1094": {"count": 40, "bounds": "80≤w≤200、5≤P_i≤w、n≤3×10^4；对拍限 n≤9"},
+    "P1095": {"count": 40, "bounds": "M≤1000、S≤10^8、T≤3×10^5；对拍限 T≤20、S≤500"},
+    "P1096": {"count": 40, "bounds": "1≤n≤200（高精度闭式 vs 递推，全量覆盖）"},
+    "P1097": {"count": 40, "bounds": "n≤2×10^5、数≤1.5×10^9；对拍限 n≤15"},
+    "P1098": {"count": 40, "bounds": "p1≤3、p2≤8、p3≤2、串长≤100；对拍限串长≤20"},
+    "P1099": {"count": 40, "bounds": "n≤300、s≤10^3、w≤10^3；对拍限 n≤9"},
+    "P1100": {"count": 40, "bounds": "小于 2^32 的非负整数"},
+    "P1101": {"count": 40, "bounds": "7≤n≤100 字母方阵；对拍限 n≤9"},
+    "P1102": {"count": 40, "bounds": "N≤2×10^5、a_i<2^30、C<2^30；对拍限 N≤20"},
+    "P1103": {"count": 40, "bounds": "n≤100、高度互异且≤200；对拍限 n≤8"},
+    "P1104": {"count": 40, "bounds": "1<n<100、姓名<20、1960≤年≤2020；对拍限 n≤8"},
+    "P1105": {"count": 40, "bounds": "N≤10^3、0≤H,L,R≤2×10^4；对拍限 N≤6"},
+    "P1106": {"count": 40, "bounds": "1≤k<len(n)≤250；对拍限 len≤10"},
+    "P1107": {"count": 40, "bounds": "N,H≤2000、Ni≤5000、Delta≤H；对拍限 N≤5、H≤12"},
+    "P1108": {"count": 40, "bounds": "N≤5000、价格<2^16；对拍限 N≤10"},
+    "P1109": {"count": 40, "bounds": "n≤50、L≤R；对拍限 n≤8"},
+    "P1110": {"count": 40, "bounds": "n,m≤5×10^5、值≤5×10^8；对拍限 n≤6、m≤10"},
+    "P1111": {"count": 40, "bounds": "N≤10^3、M,t≤10^5；对拍限 N≤6、M≤10"},
+    "P1112": {"count": 40, "bounds": "2≤l≤r≤32、1≤L≤R≤10^7、k∈{2,3,4}；对拍限 r≤9、R−L≤300"},
+    "P1113": {"count": 40, "bounds": "n≤10^4、len≤100、准备工作<100 个；对拍限 n≤7"},
+    "P1114": {"count": 40, "bounds": "n≤10^5、0/1 序列；对拍限 n≤30"},
+    "P1115": {"count": 40, "bounds": "n≤2×10^5、|a_i|≤10^4；对拍限 n≤12"},
+    "P1116": {"count": 40, "bounds": "N≤1000 且车厢号互异；对拍限 N≤12"},
+    "P1117": {"count": 40, "bounds": "多组小写串；对拍限 T≤3、|S|≤10（枚举所有子串所有拆分）"},
+    "P1118": {"count": 40, "bounds": "1≤N≤12、sum≤12345；对拍限 N≤7（枚举全部排列显式构造加法三角）"},
+    "P1119": {"count": 40, "bounds": "N≤200、M≤N(N−1)/2、Q≤5×10^4、t_i 与询问 t 非降；对拍限 N≤7、Q≤5"},
+    "P1120": {"count": 40, "bounds": "n≤65、a_i≤50；对拍限 n≤8（不排序不剪枝回溯）"},
+    "P1121": {"count": 40, "bounds": "2≤n≤2×10^5、|a_i|≤10^4；对拍限 n≤9（枚举环上两段全部起止）"},
+    "P1122": {"count": 40, "bounds": "n≤16000；对拍限 n≤8（枚举全部子集检查连通）"},
+    "P1123": {"count": 40, "bounds": "N,M≤6、T≤20、a≤10^5；对拍限 N,M≤3、T≤2（枚举全部格子子集）"},
+    "P1124": {"count": 40, "bounds": "1≤n≤10000、p≤n；对拍限 n≤7（枚举 L 的全部字符排列正向验证）"},
+    "P1125": {"count": 40, "bounds": "单词长<100 且仅小写字母（全量覆盖）"},
+    "P1126": {"count": 40, "bounds": "N,M≤50、障碍 0/1；对拍限 N,M≤5（Bellman-Ford 全状态松弛）"},
+    "P1127": {"count": 40, "bounds": "n≤1000、词长 1..20；对拍限 n≤7（枚举全部 n! 排列）"},
+    "P1128": {"count": 40, "bounds": "n≤5×10^4；对拍限 n≤8（逐个枚举 m 试除数因子）"},
+    "P1129": {"count": 40, "bounds": "n≤200、T≤20；对拍限 n≤5、T≤2（枚举全部列排列）"},
+    "P1130": {"count": 40, "bounds": "N,M≤2000、天数≤10^5；对拍限 N≤6、M≤4（枚举全部换组决策序列）"},
+    "P1131": {"count": 40, "bounds": "n≤5×10^5、t_e≤10^6；对拍限 n≤4、边权≤3（枚举每条边的增量）"},
+    "P1132": {"count": 40, "bounds": "s<10^5、m≤5×10^4；对拍限 len(s)≤4、深度≤6（逐询问 IDDFS）"},
+    "P1133": {"count": 40, "bounds": "4≤n≤10^5 且 n 为偶数、价值≤10^4；对拍限 n≤8（枚举全部 3^n 方案）"},
+    "P1134": {"count": 40, "bounds": "1≤N≤5×10^7；对拍限 N≤20（Python 原生大整数算 N!）"},
 }
 
 
@@ -125,12 +185,22 @@ NEW_TEXT_PIDS = {"P1003","P1024","P1025","P1029","P1030","P1031",
                  "P1065","P1066","P1067","P1068","P1069",
                  "P1070","P1071","P1072","P1073","P1074",
                  "P1075","P1076","P1077","P1078","P1079",
-                 "P1080","P1081","P1082","P1083","P1084"}
+                 "P1080","P1081","P1082","P1083","P1084",
+                 "P1085","P1086","P1087","P1088","P1089",
+                 "P1090","P1091","P1092","P1093","P1094",
+                 "P1095","P1096","P1097","P1098","P1099",
+                 "P1100","P1101","P1102","P1103","P1104",
+                 "P1105","P1106","P1107","P1108","P1109",
+                 "P1110","P1111","P1112","P1113","P1114",
+                 "P1115","P1116","P1117","P1118","P1119","P1120","P1121","P1122","P1123","P1124",
+                 "P1125","P1126","P1127","P1128","P1129","P1130","P1131","P1132","P1133","P1134"}
 
 
 def _text_in_range(pid, line):
     """含多行/非纯数字结构的题：按题面逐字校验结构，不凭记忆。"""
     L = line.strip().splitlines()
+    if pid in _G20_PIDS:
+        return _g20_check(pid, L)
     try:
         if pid == "P1003":
             if len(L) < 2: return False
@@ -637,6 +707,233 @@ def _text_in_range(pid, line):
             m = int(L[n].split()[0])
             v = list(map(int, L[n+1].split()))
             return 2 <= m <= n and len(v) == m and all(2 <= x <= n for x in v)
+        if pid == "P1085":
+            if len(L) != 7: return False
+            for row in L:
+                v = list(map(int, row.split()))
+                if len(v) != 2 or any(not (0 <= x < 10) for x in v): return False
+            return True
+        if pid == "P1086":
+            if len(L) < 2: return False
+            h = L[0].split()
+            if len(h) != 3: return False
+            M, N, K = map(int, h)
+            if not (1 <= M <= 20 and 1 <= N <= 20 and 0 <= K <= 1000 and len(L) == 1+M): return False
+            seen = set()
+            for row in L[1:]:
+                v = list(map(int, row.split()))
+                if len(v) != N or any(not (0 <= x <= 500) for x in v): return False
+                for x in v:
+                    if x > 0:
+                        if x in seen: return False       # 题面逐字：非零花生个数各不相同
+                        seen.add(x)
+            return True
+        if pid == "P1087":
+            if len(L) != 2: return False
+            n = int(L[0].split()[0]); s0 = L[1].strip()
+            return 0 <= n <= 10 and len(s0) == (1 << n) and all(c in "01" for c in s0)
+        if pid == "P1088":
+            if len(L) != 3: return False
+            N, M = int(L[0].split()[0]), int(L[1].split()[0])
+            p = list(map(int, L[2].split()))
+            if not (1 <= N <= 10000 and 1 <= M <= 100 and len(p) == N): return False
+            if sorted(p) != list(range(1, N+1)): return False
+            if N <= 20:
+                import math as _m
+                import itertools as _it
+                # rank（0-based）后第 M 个排列必须仍存在：题面保证结果不超范围
+                rank = 0
+                for i, x in enumerate(p):
+                    smaller = sum(1 for y in p[i+1:] if y < x)
+                    rank += smaller * _m.factorial(N-1-i)
+                if rank + M >= _m.factorial(N): return False
+            return True
+        if pid == "P1089":
+            if len(L) != 12: return False
+            for row in L:
+                v = list(map(int, row.split()))
+                if len(v) != 1 or not (0 <= v[0] < 350): return False
+            return True
+        if pid == "P1090":
+            if len(L) != 2: return False
+            n = int(L[0].split()[0]); v = list(map(int, L[1].split()))
+            return 1 <= n <= 10**4 and len(v) == n and all(1 <= x <= 2*10**4 for x in v)
+        if pid == "P1091":
+            if len(L) != 2: return False
+            n = int(L[0].split()[0]); v = list(map(int, L[1].split()))
+            return 2 <= n <= 100 and len(v) == n and all(130 <= x <= 230 for x in v)
+        if pid == "P1092":
+            if len(L) != 4: return False
+            n = int(L[0].split()[0])
+            if not (1 <= n <= 26): return False
+            A, B, C = L[1].strip(), L[2].strip(), L[3].strip()
+            if len(A) != n or len(B) != n or len(C) != n: return False
+            allowed = set(chr(ord('A')+i) for i in range(n))
+            if not (set(A) | set(B) | set(C)) <= allowed: return False
+            return (set(A) | set(B) | set(C)) == allowed   # 题面逐字：n 个字母分别至少出现一次
+        if pid == "P1093":
+            if len(L) < 2: return False
+            n = int(L[0].split()[0])
+            if not (5 <= n <= 300 and len(L) == 1+n): return False
+            for row in L[1:]:
+                v = list(map(int, row.split()))
+                if len(v) != 3 or any(not (0 <= x <= 100) for x in v): return False
+            return True
+        if pid == "P1094":
+            if len(L) < 3: return False
+            w = int(L[0].split()[0]); n = int(L[1].split()[0])
+            if not (80 <= w <= 200 and 1 <= n <= 3*10**4 and len(L) == 2+n): return False
+            for row in L[2:]:
+                v = list(map(int, row.split()))
+                if len(v) != 1 or not (5 <= v[0] <= w): return False
+            return True
+        if pid == "P1095":
+            if len(L) != 1: return False
+            v = list(map(int, L[0].split()))
+            return len(v) == 3 and 0 <= v[0] <= 1000 and 1 <= v[1] <= 10**8 and 1 <= v[2] <= 3*10**5
+        if pid == "P1096":
+            if len(L) != 1: return False
+            v = list(map(int, L[0].split()))
+            return len(v) == 1 and 1 <= v[0] <= 200
+        if pid == "P1097":
+            if len(L) < 2: return False
+            n = int(L[0].split()[0])
+            if not (1 <= n <= 2*10**5 and len(L) == 1+n): return False
+            for row in L[1:]:
+                v = list(map(int, row.split()))
+                if len(v) != 1 or not (0 <= v[0] <= 1.5*10**9): return False
+            return True
+        if pid == "P1098":
+            if len(L) != 2: return False
+            v = list(map(int, L[0].split()))
+            s0 = L[1].strip()
+            if len(v) != 3 or not (1 <= v[0] <= 3 and 1 <= v[1] <= 8 and 1 <= v[2] <= 2): return False
+            return 1 <= len(s0) <= 100 and all(c.isdigit() or ('a' <= c <= 'z') or c == '-' for c in s0)
+        if pid == "P1099":
+            if len(L) < 2: return False
+            h = L[0].split()
+            if len(h) != 2: return False
+            n, s0 = map(int, h)
+            if not (2 <= n <= 300 and 0 <= s0 <= 1000 and len(L) == 1+(n-1)): return False
+            for row in L[1:]:
+                v = list(map(int, row.split()))
+                if len(v) != 3 or not (1 <= v[0] <= n and 1 <= v[1] <= n) or not (0 <= v[2] <= 1000): return False
+            return True
+        if pid == "P1100":
+            if len(L) != 1: return False
+            v = list(map(int, L[0].split()))
+            return len(v) == 1 and 0 <= v[0] < 2**32
+        if pid == "P1101":
+            if len(L) < 2: return False
+            n = int(L[0].split()[0])
+            if not (7 <= n <= 100 and len(L) == 1+n): return False
+            return all(len(row.strip()) == n and row.strip().isalpha() and row.strip().islower() for row in L[1:])
+        if pid == "P1102":
+            if len(L) != 2: return False
+            h = L[0].split()
+            if len(h) != 2: return False
+            N, C = map(int, h)
+            v = list(map(int, L[1].split()))
+            return (1 <= N <= 2*10**5 and 1 <= C < 2**30 and len(v) == N
+                    and all(0 <= x < 2**30 for x in v))
+        if pid == "P1103":
+            if len(L) < 2: return False
+            h = L[0].split()
+            if len(h) != 2: return False
+            n, k = map(int, h)
+            if not (1 < n <= 100 and 1 <= k < n and len(L) == 1+n): return False
+            hs = []
+            for row in L[1:]:
+                v = list(map(int, row.split()))
+                if len(v) != 2 or not (1 <= v[0] <= 200 and 1 <= v[1] <= 200): return False
+                hs.append(v[0])
+            return len(set(hs)) == n               # 题面逐字：高度不重复
+        if pid == "P1104":
+            if len(L) < 2: return False
+            n = int(L[0].split()[0])
+            if not (1 < n < 100 and len(L) == 1+n): return False
+            for row in L[1:]:
+                v = row.split()
+                if len(v) != 4 or not (1 <= len(v[0]) < 20): return False
+                y, m, d = int(v[1]), int(v[2]), int(v[3])
+                if not (1960 <= y <= 2020 and 1 <= m <= 12 and 1 <= d <= 28): return False
+            return True
+        if pid == "P1105":
+            if len(L) < 2: return False
+            N = int(L[0].split()[0])
+            if not (1 <= N <= 1000 and len(L) == 1+N): return False
+            for row in L[1:]:
+                v = list(map(int, row.split()))
+                if len(v) != 3 or any(not (0 <= x <= 2*10**4) for x in v): return False
+            return True
+        if pid == "P1106":
+            if len(L) != 2: return False
+            s0 = L[0].strip(); k = int(L[1].split()[0])
+            return (s0.isdigit() and 1 <= len(s0) <= 250 and 1 <= k < len(s0))
+        if pid == "P1107":
+            if len(L) < 2: return False
+            h = L[0].split()
+            if len(h) != 3: return False
+            N, H, Delta = map(int, h)
+            if not (1 <= N <= 2000 and 1 <= H <= 2000 and 1 <= Delta <= H and len(L) == 1+N): return False
+            for row in L[1:]:
+                v = list(map(int, row.split()))
+                if len(v) < 1 or not (0 <= v[0] <= 5000) or len(v) != 1+v[0]: return False
+                if any(not (1 <= x <= H) for x in v[1:]): return False
+            return True
+        if pid == "P1108":
+            if len(L) != 2: return False
+            N = int(L[0].split()[0]); v = list(map(int, L[1].split()))
+            return 1 <= N <= 5000 and len(v) == N and all(1 <= x <= 2**16 for x in v)
+        if pid == "P1109":
+            if len(L) != 3: return False
+            n = int(L[0].split()[0]); a = list(map(int, L[1].split()))
+            v = list(map(int, L[2].split()))
+            return (1 <= n <= 50 and len(a) == n and all(x >= 0 for x in a)
+                    and len(v) == 2 and 0 <= v[0] <= v[1])
+        if pid == "P1110":
+            if len(L) < 2: return False
+            h = L[0].split()
+            if len(h) != 2: return False
+            n, m = map(int, h)
+            if not (2 <= n <= 5*10**5 and 2 <= m <= 5*10**5 and len(L) == 2+m): return False
+            a = list(map(int, L[1].split()))
+            if len(a) != n or any(not (0 <= x <= 5*10**8) for x in a): return False
+            for row in L[2:]:
+                q = row.split()
+                if q[0] == "INSERT":
+                    if len(q) != 3 or not (1 <= int(q[1]) <= n) or not (0 <= int(q[2]) <= 5*10**8): return False
+                elif q[0] not in ("MIN_GAP", "MIN_SORT_GAP"): return False
+            return True
+        if pid == "P1111":
+            if len(L) < 2: return False
+            h = L[0].split()
+            if len(h) != 2: return False
+            N, M = map(int, h)
+            if not (1 <= N <= 1000 and 1 <= M <= 10**5 and len(L) == 1+M): return False
+            for row in L[1:]:
+                v = list(map(int, row.split()))
+                if len(v) != 3 or not (1 <= v[0] <= N and 1 <= v[1] <= N) or not (1 <= v[2] <= 10**5): return False
+            return True
+        if pid == "P1112":
+            if len(L) != 1: return False
+            v = list(map(int, L[0].split()))
+            return (len(v) == 5 and 2 <= v[0] <= v[1] <= 32 and 1 <= v[2] <= v[3] <= 10**7
+                    and v[4] in (2,3,4))
+        if pid == "P1113":
+            if len(L) < 2: return False
+            n = int(L[0].split()[0])
+            if not (3 <= n <= 10000 and len(L) == 1+n): return False
+            for i, row in enumerate(L[1:], 1):
+                v = list(map(int, row.split()))
+                if len(v) < 3 or v[0] != i or not (1 <= v[1] <= 100) or v[-1] != 0: return False
+                ps = v[2:-1]
+                if len(ps) > 100 or any(not (1 <= x < i) for x in ps): return False
+            return True
+        if pid == "P1114":
+            if len(L) != 2: return False
+            n = int(L[0].split()[0]); v = list(map(int, L[1].split()))
+            return 1 <= n <= 10**5 and len(v) == n and all(x in (0,1) for x in v)
     except Exception:
         return False
     return False
@@ -697,6 +994,10 @@ def cases(pid, seed=0):
     # 题面样例永远排在最前（这是「保证做的是对的」的第一道证据）
     for inp, _ in samples(pid):
         out.append(inp)
+    if pid in _G20_PIDS:
+        _g20_gen(pid, r, spec["count"], out)
+        assert all(in_range(pid, x) for x in out), "生成器产出了题面外输入"
+        return out
     if pid == "P1001":
         # 边界点也在题面范围内（±1e9）
         fixed = [(0, 0), (1, -1), (10**9, 10**9), (-10**9, 0),
@@ -1237,6 +1538,183 @@ def cases(pid, seed=0):
             m = r.randint(2,min(3,n-1))            # 题面逐字 2≤m≤n
             army = [r.randint(2,n) for _ in range(m)]
             out.append("%d\n%s\n%d\n%s\n" % (n,"\n".join(edges),m," ".join(map(str,army))))
+    elif pid == "P1085":
+        while len(out) < spec["count"]:
+            out.append("\n".join("%d %d" % (r.randint(0,9), r.randint(0,9)) for _ in range(7)) + "\n")
+    elif pid == "P1086":
+        while len(out) < spec["count"]:
+            M = r.randint(2,5); N = r.randint(2,5); K = r.randint(0,60)
+            cnt = r.randint(1, min(6, M*N))
+            vals = r.sample(range(1, 30), cnt)
+            grid = [[0]*N for _ in range(M)]
+            for (i,j), v in zip(r.sample([(i,j) for i in range(M) for j in range(N)], cnt), vals):
+                grid[i][j] = v                      # 题面逐字：非零花生数互不相同
+            out.append("%d %d %d\n%s\n" % (M,N,K,"\n".join(" ".join(map(str,row)) for row in grid)))
+    elif pid == "P1087":
+        while len(out) < spec["count"]:
+            n = r.randint(0,6)
+            out.append("%d\n%s\n" % (n, "".join(r.choice("01") for _ in range(1 << n))))
+    elif pid == "P1088":
+        import itertools as _it
+        while len(out) < spec["count"]:
+            N = r.randint(1,7)
+            pp = list(range(1,N+1)); r.shuffle(pp)
+            allp = sorted(_it.permutations(range(1,N+1)))
+            rank = allp.index(tuple(pp))
+            maxM = len(allp) - rank - 1             # 题面逐字：结果不会超出表示范围
+            if maxM < 1: continue
+            M = r.randint(1, min(100, maxM))
+            out.append("%d\n%d\n%s\n" % (N,M," ".join(map(str,pp))))
+    elif pid == "P1089":
+        while len(out) < spec["count"]:
+            out.append("\n".join(str(r.randint(0,349)) for _ in range(12)) + "\n")
+    elif pid == "P1090":
+        while len(out) < spec["count"]:
+            n = r.randint(1,9)
+            out.append("%d\n%s\n" % (n," ".join(str(r.randint(1,30)) for _ in range(n))))
+    elif pid == "P1091":
+        while len(out) < spec["count"]:
+            n = r.randint(2,10)
+            out.append("%d\n%s\n" % (n," ".join(str(r.randint(130,230)) for _ in range(n))))
+    elif pid == "P1092":
+        # 构造「有且仅有一组解」的 n 进制虫食算（题面逐字保证），并显式验证唯一性
+        import itertools as _it
+        while len(out) < spec["count"]:
+            n = r.randint(3,5)
+            while True:
+                da = [r.randint(0,n-1) for _ in range(n)]
+                db = [r.randint(0,n-1) for _ in range(n)]
+                dc = []; carry = 0
+                for c in range(n-1,-1,-1):
+                    sm = da[c]+db[c]+carry; dc.append(sm % n); carry = sm // n
+                if carry: continue
+                dc = dc[::-1]
+                if len(set(da+db+dc)) < n: continue
+                mp = {x: chr(ord('A')+x) for x in range(n)}
+                A = "".join(mp[x] for x in da); B = "".join(mp[x] for x in db); C = "".join(mp[x] for x in dc)
+                sols = 0
+                for pr in _it.permutations(range(n)):
+                    mm = {chr(ord('A')+i): pr[i] for i in range(n)}
+                    ca = 0; ok = True
+                    for c in range(n-1,-1,-1):
+                        sm = mm[A[c]]+mm[B[c]]+ca
+                        if sm % n != mm[C[c]]: ok = False; break
+                        ca = sm // n
+                    if ok and ca == 0: sols += 1
+                if sols == 1: break
+            out.append("%d\n%s\n%s\n%s\n" % (n,A,B,C))
+    elif pid == "P1093":
+        while len(out) < spec["count"]:
+            n = r.randint(5,12)
+            rows = ["%d %d %d" % (r.randint(0,100),r.randint(0,100),r.randint(0,100)) for _ in range(n)]
+            out.append("%d\n%s\n" % (n,"\n".join(rows)))
+    elif pid == "P1094":
+        while len(out) < spec["count"]:
+            w = r.randint(80,200); n = r.randint(1,9)
+            out.append("%d\n%d\n%s\n" % (w,n,"\n".join(str(r.randint(5,w)) for _ in range(n))))
+    elif pid == "P1095":
+        while len(out) < spec["count"]:
+            out.append("%d %d %d\n" % (r.randint(0,50), r.randint(1,500), r.randint(1,20)))
+    elif pid == "P1096":
+        while len(out) < spec["count"]:
+            out.append("%d\n" % r.randint(1,200))       # 40 组随机覆盖 1..200 全范围
+    elif pid == "P1097":
+        while len(out) < spec["count"]:
+            n = r.randint(1,15)
+            out.append("%d\n%s\n" % (n,"\n".join(str(r.randint(0,20)) for _ in range(n))))
+    elif pid == "P1098":
+        while len(out) < spec["count"]:
+            s0 = "".join(r.choice("abc01239--") for _ in range(r.randint(1,20)))
+            out.append("%d %d %d\n%s\n" % (r.randint(1,3),r.randint(1,8),r.randint(1,2),s0))
+    elif pid == "P1099":
+        while len(out) < spec["count"]:
+            n = r.randint(2,9); s0 = r.randint(0,15)
+            edges = ["%d %d %d" % (r.randint(1,j-1), j, r.randint(1,8)) for j in range(2,n+1)]
+            out.append("%d %d\n%s\n" % (n,s0,"\n".join(edges)))
+    elif pid == "P1100":
+        while len(out) < spec["count"]:
+            out.append("%d\n" % r.randint(0, 2**32-1))
+    elif pid == "P1101":
+        while len(out) < spec["count"]:
+            n = r.randint(7,9)
+            grid = ["".join(r.choice("yizhongabc") for _ in range(n)) for _ in range(n)]
+            out.append("%d\n%s\n" % (n,"\n".join(grid)))
+    elif pid == "P1102":
+        while len(out) < spec["count"]:
+            N = r.randint(1,20); C = r.randint(1,10)
+            out.append("%d %d\n%s\n" % (N,C," ".join(str(r.randint(0,30)) for _ in range(N))))
+    elif pid == "P1103":
+        while len(out) < spec["count"]:
+            n = r.randint(2,8); k = r.randint(1,n-1)
+            hs = r.sample(range(1,50), n)
+            out.append("%d %d\n%s\n" % (n,k,"\n".join("%d %d" % (hs[i], r.randint(1,20)) for i in range(n))))
+    elif pid == "P1104":
+        while len(out) < spec["count"]:
+            n = r.randint(2,8)
+            rows = ["S%d %d %d %d" % (i, r.randint(1960,2020), r.randint(1,12), r.randint(1,28)) for i in range(n)]
+            out.append("%d\n%s\n" % (n,"\n".join(rows)))
+    elif pid == "P1105":
+        while len(out) < spec["count"]:
+            N = r.randint(1,6); rows = []
+            for _ in range(N):
+                L0 = r.randint(0,10); R0 = r.randint(L0+1,12)
+                rows.append("%d %d %d" % (r.randint(0,10), L0, R0))
+            out.append("%d\n%s\n" % (N,"\n".join(rows)))
+    elif pid == "P1106":
+        while len(out) < spec["count"]:
+            L = r.randint(2,10)
+            s0 = str(r.randint(1,9)) + "".join(str(r.randint(0,9)) for _ in range(L-1))
+            out.append("%s\n%d\n" % (s0, r.randint(1,L-1)))
+    elif pid == "P1107":
+        while len(out) < spec["count"]:
+            N = r.randint(1,5); H = r.randint(3,12); Delta = r.randint(1,min(4,H))
+            rows = []
+            for _ in range(N):
+                ni = r.randint(0,5)
+                rows.append(" ".join(map(str, [ni] + [r.randint(1,H) for _ in range(ni)])))
+            out.append("%d %d %d\n%s\n" % (N,H,Delta,"\n".join(rows)))
+    elif pid == "P1108":
+        while len(out) < spec["count"]:
+            N = r.randint(1,10)
+            out.append("%d\n%s\n" % (N," ".join(str(r.randint(1,20)) for _ in range(N))))
+    elif pid == "P1109":
+        while len(out) < spec["count"]:
+            n = r.randint(1,8); a = [r.randint(0,30) for _ in range(n)]
+            L = r.randint(0,10); R = r.randint(L,20)
+            out.append("%d\n%s\n%d %d\n" % (n," ".join(map(str,a)),L,R))
+    elif pid == "P1110":
+        while len(out) < spec["count"]:
+            n = r.randint(2,6); m = r.randint(2,10)
+            lines = ["%d %d" % (n,m), " ".join(str(r.randint(0,20)) for _ in range(n))]
+            for _ in range(m):
+                if r.random() < 0.55:
+                    lines.append("INSERT %d %d" % (r.randint(1,n), r.randint(0,20)))
+                else:
+                    lines.append(r.choice(["MIN_GAP","MIN_SORT_GAP"]))
+            out.append("\n".join(lines) + "\n")
+    elif pid == "P1111":
+        while len(out) < spec["count"]:
+            N = r.randint(2,6); M = r.randint(1,10); rows = []
+            for _ in range(M):
+                x = r.randint(1,N); y = r.choice([z for z in range(1,N+1) if z != x])
+                rows.append("%d %d %d" % (x,y,r.randint(1,10)))
+            out.append("%d %d\n%s\n" % (N,M,"\n".join(rows)))
+    elif pid == "P1112":
+        while len(out) < spec["count"]:
+            l = r.randint(2,6); rr = r.randint(l, min(9,l+4))
+            L = r.randint(1,100); R = r.randint(L, min(L+300,400)); k = r.choice([2,3,4])
+            out.append("%d %d %d %d %d\n" % (l,rr,L,R,k))
+    elif pid == "P1113":
+        while len(out) < spec["count"]:
+            n = r.randint(3,7); rows = []
+            for i in range(1,n+1):
+                ps = [str(x) for x in range(1,i) if r.random() < 0.5]
+                rows.append(" ".join([str(i), str(r.randint(1,10))] + ps + ["0"]))
+            out.append("%d\n%s\n" % (n,"\n".join(rows)))
+    elif pid == "P1114":
+        while len(out) < spec["count"]:
+            n = r.randint(1,30)
+            out.append("%d\n%s\n" % (n," ".join(str(r.randint(0,1)) for _ in range(n))))
     assert all(in_range(pid, x) for x in out), "生成器产出了题面外输入"
     return out[:spec["count"]]
 

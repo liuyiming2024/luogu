@@ -686,3 +686,62 @@ with open(_srp, "a", encoding="utf-8") as _f:
              "  导出待推队列即自动入库，push/定时触发 Action 自动低频代提交 luogu；未授权只预览\n")
 
 print(f"LOCAL_LUOGU 层：资产 {len(_mini)} 条数据 · {len(_cases)} 个测试点 · 3 个子页面 · 全页注入完成")
+
+# ============================================================ 小号发布包索引页（从难到易）
+# 最终要求 2026-12-01：题目从难到易、部分分解法递进、注释题解放进 std、专栏/题单/主题讲解。
+# 页面纯静态、内容内联、零 fetch；重生成站点时随主流程一起刷新。
+_pack_dir = os.path.join(REPO, "06_小号发布包")
+_pack_json = os.path.join(_pack_dir, "难度顺序.json")
+if os.path.exists(_pack_json):
+    _pj = json.load(open(_pack_json, encoding="utf-8"))
+    _prows = _pj["顺序"]
+    _items = []
+    for _r in _prows:
+        _ap = os.path.join(REPO, _r["专栏文章"])
+        _art = open(_ap, encoding="utf-8").read() if os.path.exists(_ap) else ""
+        _items.append({"d": _r["前缀"], "pid": _r["pid"], "title": _r["标题"],
+                       "lv": _r["难度"], "th": _r["主题"],
+                       "url": _r["原文链接"], "std": _r["std"], "art": _art})
+    _pack_html = f'''<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小号发布包 · 从难到易</title>
+<link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/local.css"></head>
+<body data-page="pack"><main class="wrap">
+<h1>小号发布包 · 从难到易</h1>
+<p class="hint">纯静态 · 内容内联 · 零外网请求 · 题目按本仓库自定难度分档（非洛谷官方难度）排列</p>
+<div class="ll-sec"><h2>怎么读</h2><div class="ll-card">
+<p>每道题有：① <strong>STD + 注释题解</strong>（注释就写在 std 里）；② 专栏文章；③ 主题题单；④ 主题讲解。</p>
+<p>每篇都给「第 0 级题面直译朴素 → 第 1 级瓶颈 → 第 2 级优化 → 第 3 级最终 STD」四层递进，方便按部分分往上走。</p>
+<p>内容已备好，<strong>未发布、未授权</strong>；发布队列 confirmed 全为 false。原文链接与内容签名逐题保留。</p>
+</div></div>
+<div id="ll-pack-list"></div>
+</main><div class="ll-foot wrap">本地版、轻量版 luogu · 版权归原作者及洛谷所有 ·
+<a href="index.html">← 归档首页</a></div>
+<script>window.LL_PACK={json.dumps(_items, ensure_ascii=False)};</script>
+<script src="assets/local.js"></script>
+<script>
+(function(){{
+  var box=document.getElementById('ll-pack-list'); if(!box||!window.LL_PACK) return;
+  var h='<div class="ll-sec"><h2>全部题目（D001 最难 → 结尾最易）</h2><div class="ll-card">';
+  window.LL_PACK.forEach(function(x){{
+    h+='<details style="margin:10px 0;border-bottom:1px solid #e5e6eb;padding-bottom:8px">'
+      +'<summary style="cursor:pointer"><strong>'+x.d+' · '+x.pid+' '+x.title+'</strong>'
+      +' <span class="hint">难度 '+x.lv+'/5 · '+x.th+'</span></summary>'
+      +'<div style="padding:8px 0"><p><a href="'+x.url+'" rel="noopener">洛谷原题 ↗</a> · '
+      +'仓库内：<code>'+x.std+'</code></p><pre style="white-space:pre-wrap;font:inherit;line-height:1.55">'
+      +x.art.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</pre></div></details>';
+  }});
+  h+='</div></div>'; box.innerHTML=h;
+}})();
+</script></body></html>'''
+    open(os.path.join(SITE, "pack.html"), "w", encoding="utf-8").write(_pack_html)
+    _inject(os.path.join(SITE, "pack.html"), 0)
+    # 首页资料清单加入口
+    _ix = os.path.join(SITE, "index.html")
+    _t2 = open(_ix, encoding="utf-8").read()
+    if "pack.html" not in _t2:
+        _t2 = _t2.replace('<h2>归档资料</h2><ul class="links">',
+            '<h2>归档资料</h2><ul class="links">'
+            '<li><a href="pack.html">小号发布包（118 题 · 从难到易 · 部分分递进）</a></li>')
+        open(_ix, "w", encoding="utf-8").write(_t2)
+    print(f"PACK 页：{len(_items)} 题已内联 · 首页入口已挂")

@@ -39,7 +39,19 @@ BRUTE_LANG = {"P1001": "python", "P1022": "python", "P1026": "python",
               "P1074": "python", "P1075": "python", "P1076": "python",
               "P1077": "python", "P1078": "python", "P1079": "python",
               "P1080": "python", "P1081": "python", "P1082": "python",
-              "P1083": "python", "P1084": "python"}
+              "P1083": "python", "P1084": "python",
+              "P1085": "python", "P1086": "python", "P1087": "python",
+              "P1088": "python", "P1089": "python", "P1090": "python",
+              "P1091": "python", "P1092": "python", "P1093": "python",
+              "P1094": "python", "P1095": "python", "P1096": "python",
+              "P1097": "python", "P1098": "python", "P1099": "python",
+              "P1100": "python", "P1101": "python", "P1102": "python",
+              "P1103": "python", "P1104": "python", "P1105": "python",
+              "P1106": "python", "P1107": "python", "P1108": "python",
+              "P1109": "python", "P1110": "python", "P1111": "python",
+              "P1112": "python", "P1113": "python", "P1114": "python",
+              "P1115": "python", "P1116": "python", "P1117": "python", "P1118": "python", "P1119": "python", "P1120": "python", "P1121": "python", "P1122": "python", "P1123": "python", "P1124": "python",
+              "P1125": "python", "P1126": "python", "P1127": "python", "P1128": "python", "P1129": "python", "P1130": "python", "P1131": "python", "P1132": "python", "P1133": "python", "P1134": "python"}
 BRUTE_EXT = {"P1001": ".py"}
 
 
@@ -186,6 +198,106 @@ def scale_inputs(pid):
         return base[:40], "n,m≤12 全量（逐订单逐天显式模拟对差分 + 二分）"
     if pid == "P1084":
         return base[:40], "n≤8、m≤3 全量（指数枚举检查点分配对二分 + 倍增 + 贪心）"
+    if pid == "P1085":
+        return base[:40], "7 行日程全量（全排序取首位对一次扫描维护最优）"
+    if pid == "P1086":
+        return base[:40], "M,N≤5 全量（逐单位时间单步模拟对闭式时间累加）；非零花生数互不相同"
+    if pid == "P1087":
+        return base[:40], "N≤6 全量（显式栈迭代后序对递归构造）"
+    if pid == "P1088":
+        return base[:40], "N≤7 全量（枚举全部 N! 排列定位对 STL next_permutation）；M 保证不越界"
+    if pid == "P1089":
+        return base[:40], "12 个月全量（逐张百元钞显式循环对整除一步算）"
+    if pid == "P1090":
+        return base[:40], "n≤9 全量（每轮线性扫描最小两堆对优先队列 Huffman）"
+    if pid == "P1091":
+        return base[:40], "n≤10 全量（枚举全部 2^n 子序列对 LIS/LDS DP）"
+    if pid == "P1092":
+        return base[:40], "n≤5 全量（枚举全部 n! 排列逐列验证对按列 DFS + 进位剪枝）；构造唯一解"
+    if pid == "P1093":
+        return base[:40], "n≤12 全量（选择排序逐次挑最优对一次排序）"
+    if pid == "P1094":
+        return base[:40], "n≤9 全量（回溯枚举全部分组方案对双指针贪心）"
+    if pid == "P1095":
+        return base[:40], "T≤20 全量（枚举闪烁/休息/跑步三元组对 DP）；不假装覆盖 T≤3×10^5"
+    if pid == "P1096":
+        return base[:40], "n∈[1,200] 全量（闭式 2^(n+1)−2 对手写高精度递推）"
+    if pid == "P1097":
+        return base[:40], "n≤15 全量（线性表查找已有键对 std::map）"
+    if pid == "P1098":
+        return base[:40], "串长≤20 全量（按 '-' 切段重组对逐字符扫描展开）"
+    if pid == "P1099":
+        return base[:40], "n≤9 全量（显式枚举路径结点求 D(v,F) 对垂足公式 + next 矩阵）"
+    if pid == "P1100":
+        return base[:40], "32 位无符号全量（二进制字符串交换对位运算）"
+    if pid == "P1101":
+        return base[:40], "n≤9 全量（整条 7 字符串比较对逐字符比对）"
+    if pid == "P1102":
+        return base[:40], "N≤20 全量（双重循环枚举有序位置对值计数 map）"
+    if pid == "P1103":
+        return base[:40], "n≤8 全量（枚举全部保留子集对选书 DP）"
+    if pid == "P1104":
+        return base[:40], "n≤8 全量（选择排序逐次挑最年长对一次排序）"
+    if pid == "P1105":
+        return base[:40], "N≤6 全量（显式遍历全部平台维护最优对降序排序取首个）"
+    if pid == "P1106":
+        return base[:40], "len≤10 全量（枚举全部删除位置组合对单调栈贪心）"
+    if pid == "P1107":
+        return base[:40], "N≤5、H≤12 全量（DAG 最长路记忆化 DFS 对递填 + 全局最优优化）"
+    if pid == "P1108":
+        return base[:40], "N≤10 全量（枚举全部 2^N 子序列去重对 DP 方案计数）"
+    if pid == "P1109":
+        return base[:40], "n≤8 全量（逐人搬运模拟对闭式公式）"
+    if pid == "P1110":
+        return base[:40], "n≤6、m≤10 全量（每次重建序列暴力双扫描对链表 + 双 multiset 增量维护）"
+    if pid == "P1111":
+        return base[:40], "N≤6、M≤10 全量（枚举时刻 + 重新建图 BFS 对并查集）"
+    if pid == "P1112":
+        return base[:40], "r≤9、R−L≤300 全量（逐数逐进制判定对按进制生成统计重数）"
+    if pid == "P1113":
+        return base[:40], "n≤7 全量（记忆化递归求最早完成时间对顺序递推）"
+    if pid == "P1114":
+        return base[:40], "n≤30 全量（双重循环枚举全部区间对前缀和哈希）"
+    if pid == "P1115":
+        return base[:40], "n≤12 全量（枚举全部 [i,j] 区间前缀和 Kadane）"
+    if pid == "P1116":
+        return base[:40], "N≤12 全量（双重循环数逆序对对归并排序）"
+    if pid == "P1117":
+        return base[:40], "T≤3、|S|≤10 全量（枚举所有子串所有拆分对哈希+分块差分）"
+    if pid == "P1118":
+        return base[:40], "N≤7 全量（枚举全部排列显式构造加法三角对二项式系数+升序 DFS）"
+    if pid == "P1119":
+        return base[:40], "N≤7、Q≤5 全量（每询问重新建图 + 线性 Dijkstra 对增量 Floyd）"
+    if pid == "P1120":
+        return base[:40], "n≤8 全量（不排序不剪枝回溯对降序 DFS + 三重剪枝）"
+    if pid == "P1121":
+        return base[:40], "n≤9 全量（枚举环上两段全部起止对 O(n) 公式）"
+    if pid == "P1122":
+        return base[:40], "n≤8 全量（枚举全部子集检查连通对树形 DP）"
+    if pid == "P1123":
+        return base[:40], "N,M≤3、T≤2 全量（枚举全部格子子集对逐行状压 DP）"
+    if pid == "P1124":
+        return base[:40], "n≤7 全量（枚举 L 全部字符排列正向验证对逐位 rank 自洽构造）"
+    if pid == "P1125":
+        return base[:40], "单词长≤15 全量（str.count + 试除全扫对频次表 + sqrt 试除）"
+    if pid == "P1126":
+        return base[:40], "N,M≤5 全量（Bellman-Ford 全状态松弛对 BFS）"
+    if pid == "P1127":
+        return base[:40], "n≤7 全量（枚举全部 n! 排列对贪心 + 欧拉路径可行性校验）"
+    if pid == "P1128":
+        return base[:40], "n≤8 全量（逐个枚举 m 试除数因子对 DFS 分解 + 高精度）"
+    if pid == "P1129":
+        return base[:40], "n≤5、T≤2 全量（枚举全部列排列对匈牙利完美匹配）"
+    if pid == "P1130":
+        return base[:40], "N≤6、M≤4 全量（枚举全部换组决策序列对逐阶段 DP）"
+    if pid == "P1131":
+        return base[:40], "n≤4、边权≤3 全量（枚举每条边增量检查叶子同步对树形 DP）"
+    if pid == "P1132":
+        return base[:40], "len(s)≤4、深度≤6 全量（逐询问 IDDFS 对一次 BFS 全图最短路）"
+    if pid == "P1133":
+        return base[:40], "n≤8 全量（枚举全部 3^n 方案对枚举前两棵 + DP + 环闭合）"
+    if pid == "P1134":
+        return base[:40], "N≤20 全量（Python 原生大整数算 N! 对去 2/5 因子末位乘法）"
     return base[:40], "题面内全量（本题朴素算法多项式时间）"
 
 
