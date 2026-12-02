@@ -15,11 +15,14 @@ verify_std.py 用它核对每个用例；题面样例单独固定入表。
 import random
 
 from gen20 import PIDS as _G20_PIDS, check as _g20_check, gen as _g20_gen
+from gen21 import PIDS as _G21_PIDS, check as _g21_check, gen as _g21_gen
 
 # 机读范围：与题面存档「说明提示」逐字对应
 RANGE = {
         "P1115": {}, "P1116": {}, "P1117": {}, "P1118": {}, "P1119": {}, "P1120": {}, "P1121": {}, "P1122": {}, "P1123": {}, "P1124": {},
     "P1125": {}, "P1126": {}, "P1127": {}, "P1128": {}, "P1129": {}, "P1130": {}, "P1131": {}, "P1132": {}, "P1133": {}, "P1134": {},
+    "P1135": {}, "P1136": {}, "P1137": {}, "P1138": {}, "P1139": {}, "P1140": {}, "P1141": {}, "P1142": {}, "P1143": {}, "P1144": {},
+    "P1145": {}, "P1146": {}, "P1147": {}, "P1148": {}, "P1149": {}, "P1150": {}, "P1151": {}, "P1152": {}, "P1153": {}, "P1154": {},
 "P1001": {"keys": ["a", "b"], "lo": -10**9, "hi": 10**9,
               "引用": "∣a∣,∣b∣≤10^9"},
     "P1421": {"keys": ["a", "b"], "a": (0, 10**4), "b": (0, 9),
@@ -74,6 +77,26 @@ SPEC = {
     "P1033": {"count": 40, "bounds": "1≤H,S1,V,L,K,n≤10^5；构造 K<H 且覆盖窗口远宽于采样步长"},
     "P1034": {"count": 40, "bounds": "1≤n≤50，1≤k≤4，0≤xi,yi≤500；对拍限 n≤7"},
     "P1035": {"count": 40, "bounds": "1≤k≤15"},
+    "P1135": {"count": 40, "bounds": "见 gen21.check 逐字校验"},
+    "P1136": {"count": 40, "bounds": "见 gen21.check 逐字校验"},
+    "P1137": {"count": 40, "bounds": "见 gen21.check 逐字校验"},
+    "P1138": {"count": 40, "bounds": "见 gen21.check 逐字校验"},
+    "P1139": {"count": 20, "bounds": "见 gen21.check 逐字校验"},
+    "P1140": {"count": 40, "bounds": "见 gen21.check 逐字校验"},
+    "P1141": {"count": 40, "bounds": "见 gen21.check 逐字校验"},
+    "P1142": {"count": 40, "bounds": "见 gen21.check 逐字校验"},
+    "P1143": {"count": 40, "bounds": "见 gen21.check 逐字校验"},
+    "P1144": {"count": 40, "bounds": "见 gen21.check 逐字校验"},
+    "P1145": {"count": 40, "bounds": "见 gen21.check 逐字校验"},
+    "P1146": {"count": 40, "bounds": "见 gen21.check 逐字校验"},
+    "P1147": {"count": 40, "bounds": "见 gen21.check 逐字校验"},
+    "P1148": {"count": 20, "bounds": "见 gen21.check 逐字校验"},
+    "P1149": {"count": 40, "bounds": "见 gen21.check 逐字校验"},
+    "P1150": {"count": 40, "bounds": "见 gen21.check 逐字校验"},
+    "P1151": {"count": 40, "bounds": "见 gen21.check 逐字校验"},
+    "P1152": {"count": 40, "bounds": "见 gen21.check 逐字校验"},
+    "P1153": {"count": 40, "bounds": "见 gen21.check 逐字校验"},
+    "P1154": {"count": 40, "bounds": "见 gen21.check 逐字校验"},
     "P1036": {"count": 40, "bounds": "1≤n≤20，k<n，1≤xi≤5×10^6；对拍限 n≤12"},
     "P1037": {"count": 40, "bounds": "n<10^30，k≤15，规则右部非零"},
     "P1038": {"count": 40, "bounds": "1≤n≤100，|W|≤10^9；对拍限 n≤8 的 DAG，输入层 U=0"},
@@ -174,7 +197,7 @@ SPEC = {
 }
 
 
-NEW_TEXT_PIDS = {"P1003","P1024","P1025","P1029","P1030","P1031",
+NEW_TEXT_PIDS = set(_G21_PIDS) | {"P1003","P1024","P1025","P1029","P1030","P1031",
                  "P1022","P1023","P1026","P1027","P1032",
                  "P1033","P1034","P1035","P1036","P1037",
                  "P1038","P1039","P1040","P1041","P1042",
@@ -201,6 +224,8 @@ def _text_in_range(pid, line):
     L = line.strip().splitlines()
     if pid in _G20_PIDS:
         return _g20_check(pid, L)
+    if pid in _G21_PIDS:
+        return _g21_check(pid, L)
     try:
         if pid == "P1003":
             if len(L) < 2: return False
@@ -996,6 +1021,10 @@ def cases(pid, seed=0):
         out.append(inp)
     if pid in _G20_PIDS:
         _g20_gen(pid, r, spec["count"], out)
+        assert all(in_range(pid, x) for x in out), "生成器产出了题面外输入"
+        return out
+    if pid in _G21_PIDS:
+        _g21_gen(pid, r, spec["count"], out)
         assert all(in_range(pid, x) for x in out), "生成器产出了题面外输入"
         return out
     if pid == "P1001":

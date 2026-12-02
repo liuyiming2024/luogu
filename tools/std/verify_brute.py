@@ -51,8 +51,10 @@ BRUTE_LANG = {"P1001": "python", "P1022": "python", "P1026": "python",
               "P1109": "python", "P1110": "python", "P1111": "python",
               "P1112": "python", "P1113": "python", "P1114": "python",
               "P1115": "python", "P1116": "python", "P1117": "python", "P1118": "python", "P1119": "python", "P1120": "python", "P1121": "python", "P1122": "python", "P1123": "python", "P1124": "python",
-              "P1125": "python", "P1126": "python", "P1127": "python", "P1128": "python", "P1129": "python", "P1130": "python", "P1131": "python", "P1132": "python", "P1133": "python", "P1134": "python"}
+              "P1125": "python", "P1126": "python", "P1127": "python", "P1128": "python", "P1129": "python", "P1130": "python", "P1131": "python", "P1132": "python", "P1133": "python", "P1134": "python", "P1135": "python", "P1136": "python", "P1137": "python", "P1138": "python", "P1139": "python", "P1140": "python", "P1141": "python", "P1142": "python", "P1143": "python", "P1144": "python", "P1145": "python", "P1146": "python", "P1147": "python", "P1148": "python", "P1149": "python", "P1150": "python", "P1151": "python", "P1152": "python", "P1153": "python", "P1154": "python"}
 BRUTE_EXT = {"P1001": ".py"}
+
+NOTES21 = {"P1135": "N≤20 全量（Bellman-Ford 逐点松弛对 BFS 最短路）", "P1136": "N≤8、K≤3 全量（BFS 枚举全部交换可达串对逐位 DP）", "P1137": "N≤8、M≤12 全量（记忆化 DFS 枚举全部路径对 Kahn 最长路）", "P1138": "n≤30、值≤100 全量（值域逐格计数对排序去重）", "P1139": "n≤5 全量（迭代加深 DFS 枚举操作序列对 BFS 最短路）", "P1140": "串长≤6 全量（无记忆化递归枚举全部对齐对 DP）", "P1141": "n≤8、m≤5 全量（每询问单独 BFS 对整图连通块预处理）", "P1142": "n≤10 全量（三点共线三重循环对斜率归一化计数）", "P1143": "值≤10^6 全量（int(s,n) 解析 + divmod 对逐位累加）", "P1144": "N≤8、M≤14 全量（枚举全部简单路径计数对 BFS 分层计数）", "P1145": "k≤8 全量（显式 pop 完整模拟对淘汰下标公式）", "P1146": "N∈{2,4,6} 全量（状态 BFS 求最短操作序列对闭式构造）", "P1147": "M≤300（前缀和+二分对段长公式）", "P1148": "16 张计分牌随机分四家（逐张查表分组对按规则分支计分）", "P1149": "n≤18、A,B≤300 全量（逐字符查表对预计算火柴数数组）", "P1150": "n,k≤20 全量（逐根抽模拟对整批兑换）", "P1151": "K≤999 全量（字符串切片取整对按数位拆子数）", "P1152": "n≤30 全量（集合逐项核对对排序比对）", "P1153": "点数≤5 全量（枚举边子集判回路对枚举排列判简单多边形）", "P1154": "N≤8、S≤50 且 S_i 互异全量（排序余数相邻查重对集合查重）"}
 
 
 def brute_path(pid):
@@ -298,6 +300,8 @@ def scale_inputs(pid):
         return base[:40], "n≤8 全量（枚举全部 3^n 方案对枚举前两棵 + DP + 环闭合）"
     if pid == "P1134":
         return base[:40], "N≤20 全量（Python 原生大整数算 N! 对去 2/5 因子末位乘法）"
+    if pid in NOTES21:
+        return base[:40], NOTES21[pid]
     return base[:40], "题面内全量（本题朴素算法多项式时间）"
 
 

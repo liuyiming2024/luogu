@@ -715,7 +715,7 @@ if os.path.exists(_pack_json):
 <p>每道题有：① <strong>STD + 注释题解</strong>（注释就写在 std 里）；② 专栏文章；③ 主题题单；④ 主题讲解。</p>
 <p>每篇都给「第 0 级题面直译朴素 → 第 1 级瓶颈 → 第 2 级优化 → 第 3 级最终 STD」四层递进，方便按部分分往上走。</p>
 <p>内容已备好，<strong>未发布、未授权</strong>；发布队列 confirmed 全为 false。原文链接与内容签名逐题保留。</p>
-<p><strong>难度来源</strong>：逐字取自 118 份 <code>contentOnly</code> 原文的 <code>data.problem.difficulty</code>，
+<p><strong>难度来源</strong>：逐字取自 {len(_items)} 份 <code>contentOnly</code> 原文的 <code>data.problem.difficulty</code>，
 台账 <code>data/official_difficulty.json</code>；本仓库不自行分档、不凭记忆填值。
 档位：1 入门 / 2 普及− / 3 普及提高− / 4 普及+提高 / 5 提高+省选− / 6 省选NOI− / 7 NOI+。
 洛谷帮助中心更新日志提到新增「提高（青题）」档，本题库取回原文仍是 1~7，按取回时口径如实登记。</p>
@@ -750,6 +750,6 @@ if os.path.exists(_pack_json):
     if "pack.html" not in _t2:
         _t2 = _t2.replace('<h2>归档资料</h2><ul class="links">',
             '<h2>归档资料</h2><ul class="links">'
-            '<li><a href="pack.html">小号发布包（118 题 · 洛谷官方难度从难到易 · 部分分递进）</a></li>')
+            '<li><a href="pack.html">小号发布包（%d 题 · 洛谷官方难度从难到易 · 部分分递进）</a></li>' % len(_items))
         open(_ix, "w", encoding="utf-8").write(_t2)
     print(f"PACK 页：{len(_items)} 题已内联 · 首页入口已挂")

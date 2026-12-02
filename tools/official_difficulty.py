@@ -8,7 +8,7 @@ site/data/problems/<PID>.json 的「原文」字段里的 data.problem.difficult
 档位名称按洛谷《题目难度体系》/《ACOI 出题要求》的 1~7 口径：
   1 入门（红）  2 普及−（橙）  3 普及/提高−（黄）  4 普及+/提高（绿）
   5 提高+/省选−（蓝）  6 省选/NOI−（紫）  7 NOI/NOI+/CTSC（黑）
-  0 暂无评定（本题库 118 题无 0，若出现排在最末且不冒充任何档）
+  0 暂无评定（按题库当前题面数动态统计，若出现排在最末且不冒充任何档）
 洛谷帮助中心更新日志提到新增「提高（青题）」档，但本题库取回的原文
 difficulty 仍是 1~7，故按取回时口径如实登记，不臆造新档。
 
@@ -95,8 +95,9 @@ def check():
     """自检 + 类对拍：篡改一份题库原文的 difficulty，提取器必须报不一致。"""
     doc, errs = extract()
     problems = []
-    if not errs and doc["题目数"] == 118:
-        problems.append("提取 118 题且零解析失败")
+    expected = len(glob.glob(os.path.join(PROB, "P*.json")))
+    if not errs and doc["题目数"] == expected:
+        problems.append("提取 %d 题且零解析失败" % expected)
     if all(0 <= r["官方难度"] <= 7 for r in doc["题目"].values()):
         problems.append("全部 difficulty 在 0..7")
     # 与已落盘台账逐字比对

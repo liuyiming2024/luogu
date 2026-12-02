@@ -5,7 +5,7 @@
 检查点：
   1. 每份发布用 STD 剥掉注释后，与验证链 tools/std/std/ 的源码逐字一致（不污染对拍证据）
   2. 难度从难到易单调不增；同档题号升序
-  3. 118 题四类内容齐全：std / 专栏文章 / 主题题单 / 主题讲解
+  3. 全库四类内容齐全：std / 专栏文章 / 主题题单 / 主题讲解
   4. 原文链接、内容签名、题面证据无缺项
   5. 发布队列 confirmed 全 false，且不出现凭据明文
   6. 难度顺序.md 与 难度顺序.json 一致
@@ -21,8 +21,16 @@ PACK = os.path.join(ROOT, "06_小号发布包")
 
 
 def strip_leading_comments(text):
-    """剥掉文件开头连续的 /* ... */ 块，返回剩余正文（STD 源码）。"""
+    """剥掉发布包注入的题解注释块，返回剩余正文（STD 源码）。
+
+    C++ 是开头连续的 /* ... */ 块；Python 是带显式起止标记的 # 注释块，
+    按标记精确剥离，避免误删 Python 源码自身的头部注释。
+    """
     s = text.lstrip()
+    if s.startswith("# ===== PACK 题解"):
+        marker = "# ===== PACK 题解结束 ====="
+        i = s.find(marker)
+        return "" if i < 0 else s[i + len(marker):].lstrip("\n")
     while s.startswith("/*"):
         end = s.find("*/")
         if end < 0:

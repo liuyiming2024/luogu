@@ -81,6 +81,8 @@ def first_comment(path):
         s = ln.strip()
         if s.startswith("//"):
             out.append(s.lstrip("/ ").strip())
+        elif s.startswith("#") and not s.startswith("#!"):
+            out.append(s.lstrip("# ").strip())
     return " ".join(out) or "见源码"
 
 
@@ -172,7 +174,7 @@ def ladder(r):
 
 
 def render_std(r):
-    head = ["/*", "=" * 76,
+    head = ["=" * 76,
             " %s  %s" % (r["pid"], r["标题"]),
             " 洛谷官方难度：%d/7 %s（取自 contentOnly 原文 difficulty，非本仓库自定）" % (r["难度"], r["难度名"]),
             " 从难到易序：%s ｜ 主题：%s ｜ 证据：%s" % (r["前缀"], r["主题"], r["证据等级"]),
@@ -194,14 +196,25 @@ def render_std(r):
     for i, sm in enumerate(r["样例"][:2], 1):
         head += [" 样例 %d 输入：%s" % (i, str(sm[0]).strip().replace("\n", " / ")),
                  " 样例 %d 输出：%s" % (i, str(sm[1]).strip().replace("\n", " / "))]
-    head += ["", "=" * 76, "*/", "", "/* ---- 以下为经验证的 STD 源码，逐字未改动 ---- */", ""]
-    return "\n".join(head) + r["代码"]
+    head += ["", "=" * 76]
+    if r["代码文件"].endswith(".cpp"):
+        return ("/*\n" + "\n".join(head) +
+                "\n*/\n\n/* ---- 以下为经验证的 STD 源码，逐字未改动 ---- */\n\n" + r["代码"])
+    # Python：/* */ 不是合法语法，改用 # 注释块，并用显式边界供自检精确剥离
+    block = ["# ===== PACK 题解（发布包注入，不计入 STD 源码） ====="]
+    for x in head:
+        for sub in str(x).split("\n"):
+            block.append("# " + sub if sub else "#")
+    block += ["# ---- 以下为经验证的 STD 源码，逐字未改动 ----",
+              "# ===== PACK 题解结束 =====", ""]
+    return "\n".join(block) + r["代码"]
 
 
 def render_article(r):
     lines = ["# %s %s" % (r["pid"], r["标题"]), "",
              "> 原文：%s" % r["原文链接"],
-             "> 归档：本仓库 `06_小号发布包/std/%s_%s.cpp`（注释题解就在 std 里）" % (r["前缀"], r["pid"]),
+             "> 归档：本仓库 `06_小号发布包/std/%s_%s%s`（注释题解就在 std 里）"
+             % (r["前缀"], r["pid"], ".cpp" if r["代码文件"].endswith(".cpp") else ".py"),
              "> 洛谷官方难度：%d/7 %s（`data.problem.difficulty` 逐字）｜从难到易序 %s ｜主题：%s"
              % (r["难度"], r["难度名"], r["前缀"], r["主题"]),
              "> 版权归原作者及洛谷所有，仅作个人学习/学术留痕，引用请保留原文链接。", "",
@@ -316,7 +329,7 @@ def write_pack():
               "`发布队列/outbox.json` 里 `confirmed` 全为 `false`。", "",
               "## 每道题有什么", "",
               "| 载体 | 位置 | 说明 |", "|---|---|---|",
-              "| **std + 注释题解** | `std/Dxxx_Pyyyy.cpp` | 按你说的「注释题解就放在 std 里」，顶部一整块 `/* ... */` 就是题解：题面摘要、四层递进、复杂度、验证记录、样例 |",
+              "| **std + 注释题解** | `std/Dxxx_Pyyyy.cpp` / `.py` | 按你说的「注释题解就放在 std 里」：C++ 用顶部 `/* ... */`，Python 用顶部 `#` 注释块（都是合法语法、可直接贴），含题面摘要、四层递进、复杂度、验证记录、样例 |",
               "| 专栏文章 | `专栏文章/Dxxx_Pyyyy.md` | 可直接贴到洛谷专栏/题解的 Markdown，含完整代码、原文链接、签名 |",
               "| 主题题单 | `主题题单/*.md` | 按算法主题聚类，按官方难度从难到易 |",
               "| 主题讲解 | `主题讲解/*.md` | 每个主题一篇：通用套路 + 库内题目的递进路径 |",
