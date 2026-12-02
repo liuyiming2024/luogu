@@ -107,7 +107,12 @@ def evaluate(cand_path, lang="cpp", spec=None, rounds=None, timeout=None):
 
 
 def build_expect():
-    """用 std 产生每题期望输出表（离线本地评测对照，不引用官方数据）。"""
+    """用 std 产生每题期望输出表（离线本地评测对照，不引用官方数据）。
+
+    每条用例带 ok 标记（rc==0 且未超时）；超时/崩溃一律重试后报错，绝不写入。
+    合法空输出（如无解类题目不输出任何行）会以 ok=true + out="" 如实登记，
+    与「超时污染成空串」区分开。
+    """
     out = {}
     with tempfile.TemporaryDirectory(prefix="stdexp_") as td:
         for t in load_bank()["题库"]:
@@ -116,8 +121,16 @@ def build_expect():
             cmd = runner.compile_source(src, t["lang"], wd)
             rows = []
             for i, inp in enumerate(casegen.cases(pid, seed=0)):
-                a = runner.run_case(cmd, inp, 5.0)
-                rows.append({"in": inp, "out": runner.normalize(a["out"])})
+                # 超时/非零退出一律重试，仍失败就报错；绝不把空输出悄悄写进期望表
+                for attempt in range(3):
+                    a = runner.run_case(cmd, inp, 15.0)
+                    if (not a["timed_out"]) and a["rc"] == 0:
+                        break
+                else:
+                    raise RuntimeError("期望表生成失败 %s 第 %d 组: rc=%s timeout=%s"
+                                       % (pid, i, a["rc"], a["timed_out"]))
+                rows.append({"in": inp, "out": runner.normalize(a["out"]),
+                             "ok": (a["rc"] == 0 and not a["timed_out"])})
             out[pid] = {"title": t["title"], "范围": t["范围"], "cases": rows}
     return out
 

@@ -8,7 +8,7 @@
 检查：资产语法、零 CDN / 零加载即发请求、静态站不得直连洛谷写接口、
 评论推洛谷适配器存在、Pages 无服务端能力、浏览器真编译条件。
 """
-import os, re, sys, argparse, subprocess, json
+import glob, os, re, sys, argparse, subprocess, json
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def p(*a): return os.path.join(R, *a)
@@ -202,6 +202,8 @@ def main():
                   and all(x["status"] != "已迁入" or x.get("_archived") for x in c["条目"])
                   and e["题目数"] >= 7 and e["用例总数"] >= 300
                   and len(json.load(open(sb, encoding="utf-8"))["题库"]) == e["题目数"]
+                  and all(c.get("ok") is True for v in e["题目"].values() for c in v["cases"])
+                  and all("ok" in c for v in e["题目"].values() for c in v["cases"])
                   and "std#" in jc
                   and "window.LL_STD_CANDIDATES" in open(
                       p("site/assets/std_candidates.js"), encoding="utf-8").read())
@@ -319,7 +321,8 @@ def main():
     else:
         _j = json.load(open(_od, encoding="utf-8"))
         _rows = _j.get("题目", {})
-        _ok = (len(_rows) == 118
+        _np = len(glob.glob(p("site/data/problems/P*.json")))
+        _ok = (len(_rows) == _np
                and all(0 <= r.get("官方难度", -1) <= 7 and r.get("难度名")
                        and r.get("来源", "").startswith("题库原文") for r in _rows.values()))
         print(f"  {'✓' if _ok else '✗'} 第19条：洛谷官方难度台账 {len(_rows)} 题 · difficulty 逐字取自 contentOnly 原文（非自定分档）")
