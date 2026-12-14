@@ -13,12 +13,21 @@
   · 检索摘录（逐字）        → 允许对跑与审核，但**不允许迁入 std**
   · contentOnly 正文（队列） → 证据齐全且审核通过才允许迁入
 """
+# === luogu 分库适配：数据根（sibling luogu-data / LUOGU_DATA 环境变量）===
+import os, sys
+_C = os.path.dirname(os.path.abspath(__file__))
+while not os.path.isfile(os.path.join(_C, "luogu_data.py")):
+    _P = os.path.dirname(_C)
+    if _P == _C: break
+    _C = _P
+if _C not in sys.path: sys.path.insert(0, _C)
+from luogu_data import data_root as _dr
 import os, sys, json, hashlib, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import runner, cases as cg, std_eval
 
-REPO = os.path.dirname(os.path.dirname(HERE))
+REPO = _dr()  # 分库
 PROB = os.path.join(REPO, "site", "data", "problems")
 
 

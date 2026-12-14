@@ -30,12 +30,21 @@
 
 之后：python3 _build_site.py 重生成离线站（生成器会合并 ingested 正文）。
 """
+# === luogu 分库适配：数据根（sibling luogu-data / LUOGU_DATA 环境变量）===
+import os, sys
+_C = os.path.dirname(os.path.abspath(__file__))
+while not os.path.isfile(os.path.join(_C, "luogu_data.py")):
+    _P = os.path.dirname(_C)
+    if _P == _C: break
+    _C = _P
+if _C not in sys.path: sys.path.insert(0, _C)
+from luogu_data import data_root as _dr
 import os, sys, json, csv, re, time, argparse, urllib.request, urllib.error
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-REPO = os.path.dirname(HERE)
+REPO = _dr()  # 分库
 CSV = os.path.join(REPO, "02_文章编号索引", "article_index.csv")
-OUT = os.path.join(HERE, "data", "ingested")
+OUT = os.path.join(_dr(), "site", "data", "ingested")  # 分库
 LOG = os.path.join(REPO, "02_文章编号索引", "取回日志.jsonl")
 POOL = os.path.join(REPO, "02_文章编号索引", "编号池_待取回.csv")
 

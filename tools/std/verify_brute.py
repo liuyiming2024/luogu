@@ -15,12 +15,21 @@
 
 产物：site/data/std_brute_check.json（上页，只读台账）
 """
+# === luogu 分库适配：数据根（sibling luogu-data / LUOGU_DATA 环境变量）===
+import os, sys
+_C = os.path.dirname(os.path.abspath(__file__))
+while not os.path.isfile(os.path.join(_C, "luogu_data.py")):
+    _P = os.path.dirname(_C)
+    if _P == _C: break
+    _C = _P
+if _C not in sys.path: sys.path.insert(0, _C)
+from luogu_data import data_root as _dr
 import os, sys, json, re, hashlib, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import runner, cases as cg, std_eval, problem_gate
 
-REPO = os.path.dirname(os.path.dirname(HERE))
+REPO = _dr()  # 分库
 OUT = os.path.join(REPO, "site", "data", "std_brute_check.json")
 
 BRUTE_LANG = {"P1001": "python", "P1022": "python", "P1026": "python",

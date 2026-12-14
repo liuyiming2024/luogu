@@ -18,10 +18,19 @@
 CSV 是权威主表；`_build_site.py` 从它重建 `site/data/articles.json` 与全部页面，
 因此补录后一定要重跑生成器。
 """
+# === luogu 分库适配：数据根（sibling luogu-data / LUOGU_DATA 环境变量）===
+import os, sys
+_C = os.path.dirname(os.path.abspath(__file__))
+while not os.path.isfile(os.path.join(_C, "luogu_data.py")):
+    _P = os.path.dirname(_C)
+    if _P == _C: break
+    _C = _P
+if _C not in sys.path: sys.path.insert(0, _C)
+from luogu_data import data_root as _dr
 import os, sys, json, csv, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-REPO = os.path.dirname(HERE)
+REPO = _dr()  # 分库
 CSV = os.path.join(REPO, "02_文章编号索引", "article_index.csv")
 COLS = ["序号","编号","题号","是否题解","题解类型","可逐字验证","归类","批次","备注","URL"]
 CLS = {"甲":"甲·已 hack","乙":"乙·笔误/防抄袭","丙":"丙·未 hack",

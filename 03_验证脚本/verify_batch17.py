@@ -14,6 +14,15 @@
 纪律沿用：代码完整性不算缺陷，只补 include / main / 必要声明 / 读入；
 补了什么逐条写进结果。不拿作者自曝的错误示范 hack。
 """
+# === luogu 分库适配：数据根 ===
+import os, sys
+_C = os.path.dirname(os.path.abspath(__file__))
+while not os.path.isfile(os.path.join(_C, "luogu_data.py")):
+    _P = os.path.dirname(_C)
+    if _P == _C: break
+    _C = _P
+if _C not in sys.path: sys.path.insert(0, _C)
+from luogu_data import data_root as _dr
 import os, re, json, csv, html, glob, subprocess, sys, tempfile, hashlib
 from datetime import datetime
 
@@ -23,10 +32,10 @@ import importlib.util
 spec = importlib.util.spec_from_file_location("cd", os.path.join(R, "tools", "crawl_daemon.py"))
 cd = importlib.util.module_from_spec(spec); spec.loader.exec_module(cd)
 
-ING = os.path.join(R, "site", "data", "ingested")
-REPRO = os.path.join(R, "04_复现代码")
-OUTJ = os.path.join(R, "05_对拍原始数据", "r17__results.json")
-REPORT = os.path.join(R, "01_批次清单", "洛谷题解逐篇hack清单_第17批.md")
+ING = os.path.join(_dr(), "site", "data", "ingested")  # 分库
+REPRO = os.path.join(_dr(), "04_复现代码")  # 分库
+OUTJ = os.path.join(_dr(), "05_对拍原始数据", "r17__results.json")  # 分库
+REPORT = os.path.join(_dr(), "01_批次清单", "洛谷题解逐篇hack清单_第17批.md")  # 分库
 
 def now(): return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 

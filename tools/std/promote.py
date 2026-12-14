@@ -8,13 +8,22 @@
 执行时：备份旧 std、逐字写入新 std、更新 std_bank（记录旧/新 sha256、审核证据、
         迁入时间），台账标记已迁入。任何一步失败即回滚。
 """
+# === luogu 分库适配：数据根（sibling luogu-data / LUOGU_DATA 环境变量）===
+import os, sys
+_C = os.path.dirname(os.path.abspath(__file__))
+while not os.path.isfile(os.path.join(_C, "luogu_data.py")):
+    _P = os.path.dirname(_C)
+    if _P == _C: break
+    _C = _P
+if _C not in sys.path: sys.path.insert(0, _C)
+from luogu_data import data_root as _dr
 import os, sys, json, shutil, hashlib
 from datetime import datetime, timezone
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import problem_gate
 
-REPO = os.path.dirname(os.path.dirname(HERE))
+REPO = _dr()  # 分库
 DATA = os.path.join(REPO, "site", "data")
 PEND = os.path.join(DATA, "std_pending.json")
 REV = os.path.join(DATA, "std_reviews.json")

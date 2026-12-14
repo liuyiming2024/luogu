@@ -14,11 +14,20 @@
 用法：python3 tools/provenance.py            # 增量补全
       python3 tools/provenance.py --check    # 只校验，不写文件（退出码 1 = 有缺项）
 """
+# === luogu 分库适配：数据根（sibling luogu-data / LUOGU_DATA 环境变量）===
+import os, sys
+_C = os.path.dirname(os.path.abspath(__file__))
+while not os.path.isfile(os.path.join(_C, "luogu_data.py")):
+    _P = os.path.dirname(_C)
+    if _P == _C: break
+    _C = _P
+if _C not in sys.path: sys.path.insert(0, _C)
+from luogu_data import data_root as _dr
 import os, re, csv, json, sys, html, hashlib, argparse
 from datetime import datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-REPO = os.path.dirname(HERE)
+REPO = _dr()  # 分库
 DATA = os.path.join(REPO, "site", "data")
 INGEST = os.path.join(DATA, "ingested")
 CSVP = os.path.join(REPO, "02_文章编号索引", "article_index.csv")

@@ -13,6 +13,15 @@
 难度用**洛谷官方 difficulty**：逐字取自题库 contentOnly 原文的 data.problem.difficulty，
 本仓库不自行分档、不凭记忆填值。见 tools/official_difficulty.py 与 site/data/official_difficulty.json。
 """
+# === luogu 分库适配：数据根（sibling luogu-data / LUOGU_DATA 环境变量）===
+import os, sys
+_C = os.path.dirname(os.path.abspath(__file__))
+while not os.path.isfile(os.path.join(_C, "luogu_data.py")):
+    _P = os.path.dirname(_C)
+    if _P == _C: break
+    _C = _P
+if _C not in sys.path: sys.path.insert(0, _C)
+from luogu_data import data_root as _dr
 import hashlib
 import json
 import os
@@ -20,7 +29,7 @@ import re
 import shutil
 from collections import defaultdict
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = _dr()  # 分库
 PACK = os.path.join(ROOT, "06_小号发布包")
 BANK = os.path.join(ROOT, "tools", "std", "std_bank.json")
 PROB = os.path.join(ROOT, "site", "data", "problems")
