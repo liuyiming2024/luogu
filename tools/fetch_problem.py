@@ -11,11 +11,20 @@
 只有真正解析出含题目字段的 JSON 才落盘并升级证据等级；
 骨架 / 403 / 503 / 非 JSON 一律不写题面文件，只把诊断写 /tmp，不假装成功。
 """
+# === luogu 分库适配：数据根（sibling luogu-data / LUOGU_DATA）===
+import os, sys
+_C = os.path.dirname(os.path.abspath(__file__))
+while not os.path.isfile(os.path.join(_C, "luogu_data.py")):
+    _P = os.path.dirname(_C)
+    if _P == _C: break
+    _C = _P
+if _C not in sys.path: sys.path.insert(0, _C)
+from luogu_data import data_root as _dr
 import os, sys, json, time, hashlib, argparse, urllib.request, urllib.error
 from datetime import datetime, timezone
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(R, "site", "data", "problems")
+OUT = os.path.join(_dr(), "site", "data", "problems")  # 分库
 UA = "Mozilla/5.0 (local-archive-problem-fetch)"
 
 # 每个 (URL, 附加头) 组合都有文档依据；不猜内部私有路径
@@ -154,7 +163,7 @@ def main():
     cursor_file = None
     if a.auto_range:
         # 有序枚举：从游标起往后找「还没有 contentOnly 正文」的 P 号，不遍历空间
-        cursor_file = os.path.join(R, a.state)
+        cursor_file = os.path.join(_dr(), a.state)  # 分库
         cur = 1000
         try:
             st = json.load(open(cursor_file, encoding="utf-8"))
