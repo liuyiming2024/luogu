@@ -1,6 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """把 luogu_hack 全部资料分类整理成可离线查看的 luogu 仓库目录，并生成有序文章编号索引。"""
+# === luogu 分库适配：数据根（sibling luogu-data / LUOGU_DATA 环境变量）===
+import os, sys
+_C = os.path.dirname(os.path.abspath(__file__))
+while not os.path.isfile(os.path.join(_C, "luogu_data.py")):
+    _P = os.path.dirname(_C)
+    if _P == _C: break
+    _C = _P
+if _C not in sys.path: sys.path.insert(0, _C)
+from luogu_data import data_root as _dr
 import os, re, csv, json, shutil, hashlib
 
 # 用法: python3 生成索引_本地参考.py <原始资料目录> <输出目录>
@@ -8,7 +17,7 @@ import os, re, csv, json, shutil, hashlib
 #       切勿指向 clone 下来的本仓库自身，以免删掉仓库内容。
 import sys
 SRC = sys.argv[1] if len(sys.argv) > 1 else "/data/workspace/luogu_hack"
-REPO = sys.argv[2] if len(sys.argv) > 2 else "/data/workspace/luogu_repo"
+REPO = sys.argv[2] if len(sys.argv) > 2 else _dr()  # 分库
 if os.path.exists(REPO):
     shutil.rmtree(REPO)
 os.makedirs(REPO)

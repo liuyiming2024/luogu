@@ -14,12 +14,21 @@ difficulty 仍是 1~7，故按取回时口径如实登记，不臆造新档。
 
 产物：site/data/official_difficulty.json（发布包、主题题单、pack.html 共用）。
 """
+# === luogu 分库适配：数据根（sibling luogu-data / LUOGU_DATA 环境变量）===
+import os, sys
+_C = os.path.dirname(os.path.abspath(__file__))
+while not os.path.isfile(os.path.join(_C, "luogu_data.py")):
+    _P = os.path.dirname(_C)
+    if _P == _C: break
+    _C = _P
+if _C not in sys.path: sys.path.insert(0, _C)
+from luogu_data import data_root as _dr
 import glob
 import json
 import os
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = _dr()  # 分库
 PROB = os.path.join(ROOT, "site", "data", "problems")
 OUT = os.path.join(ROOT, "site", "data", "official_difficulty.json")
 

@@ -3,11 +3,20 @@
 """把 luogu 仓库资料生成一个「像保存站一样」的纯离线静态站点。
 无 CDN、无外部依赖、无网络请求；双击 index.html 即可浏览。
 """
+# === luogu 分库适配：数据根（sibling luogu-data / LUOGU_DATA 环境变量）===
+import os, sys
+_C = os.path.dirname(os.path.abspath(__file__))
+while not os.path.isfile(os.path.join(_C, "luogu_data.py")):
+    _P = os.path.dirname(_C)
+    if _P == _C: break
+    _C = _P
+if _C not in sys.path: sys.path.insert(0, _C)
+from luogu_data import data_root as _dr
 import os, re, csv, json, html, shutil, sys
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 # 位于仓库根目录时以自身位置为准（clone 到任意路径都能重建）；否则用工作区默认路径
-REPO = _HERE if os.path.isdir(os.path.join(_HERE, "02_文章编号索引")) else "/data/workspace/luogu_repo"
+REPO = _dr()  # 分库：数据根指向 luogu-data
 SITE = os.path.join(REPO, "site")
 DATA = os.path.join(SITE, "data")
 # 选择性清理：只重建生成器产出的目录；**绝不删除** site/ 下的常驻资产

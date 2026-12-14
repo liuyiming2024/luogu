@@ -1,9 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """给一个 8 位编号或 URL，判断它是不是题解页。只读本地索引，不发网络请求。"""
+# === luogu 分库适配：数据根（sibling luogu-data / LUOGU_DATA 环境变量）===
+import os, sys
+_C = os.path.dirname(os.path.abspath(__file__))
+while not os.path.isfile(os.path.join(_C, "luogu_data.py")):
+    _P = os.path.dirname(_C)
+    if _P == _C: break
+    _C = _P
+if _C not in sys.path: sys.path.insert(0, _C)
+from luogu_data import data_root as _dr
 import os, sys, csv, json, re
 HERE = os.path.dirname(os.path.abspath(__file__))
-CSV = os.path.join(HERE, "article_index.csv")
+CSV = os.path.join(_dr(), "02_文章编号索引", "article_index.csv")  # 分库
 
 def load():
     with open(CSV, encoding="utf-8-sig") as f:

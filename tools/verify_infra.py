@@ -17,11 +17,20 @@ Part B · 类对拍验证（受控夹具 + 变异版敏感性）
   python3 tools/verify_infra.py            # 写报告与结果 JSON
   python3 tools/verify_infra.py --check   # 只断言不写文件（Pages 部署前自检）
 """
+# === luogu 分库适配：数据根（sibling luogu-data / LUOGU_DATA 环境变量）===
+import os, sys
+_C = os.path.dirname(os.path.abspath(__file__))
+while not os.path.isfile(os.path.join(_C, "luogu_data.py")):
+    _P = os.path.dirname(_C)
+    if _P == _C: break
+    _C = _P
+if _C not in sys.path: sys.path.insert(0, _C)
+from luogu_data import data_root as _dr
 import os, re, sys, csv, json, glob, html, hashlib, argparse, importlib.util
 from datetime import datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-REPO = os.path.dirname(HERE)
+REPO = _dr()  # 分库
 sys.path.insert(0, REPO)
 sys.path.insert(0, HERE)
 
