@@ -15,8 +15,10 @@ from luogu_data import data_root as _dr
 import os, re, csv, json, html, shutil, sys
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-# 位于仓库根目录时以自身位置为准（clone 到任意路径都能重建）；否则用工作区默认路径
-REPO = _dr()  # 分库：数据根指向 luogu-data
+# 分库后两个根：CODE=本脚本所在的代码仓（site_src/、api/ 等代码资源）；
+# REPO=数据仓库 luogu-data（题面/索引/发布包/站点产物等数据）。
+CODE = _HERE
+REPO = _dr()
 SITE = os.path.join(REPO, "site")
 DATA = os.path.join(SITE, "data")
 # 选择性清理：只重建生成器产出的目录；**绝不删除** site/ 下的常驻资产
@@ -367,6 +369,8 @@ index = f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <main class="wrap"><div id="groups">{''.join(cards)}</div>
 <p id="none" class="empty" hidden>没有匹配的文章。</p>
 <h2>归档资料</h2><ul class="links">
+<li><a href="articles.html"><b>题解列表 · 仿洛谷风格浏览全部 {len(articles)} 篇</b></a></li>
+<li><a href="duipai.html"><b>STD 对拍 · 浏览器内真跑 C++ / JS</b></a></li>
 {''.join(f'<li><a href="{report_map[fn]}">{esc(fn)}</a></li>' for _, fn, _ in REPORT_FILES)}
 <li><a href="data/articles.json">机读索引 articles.json</a></li>
 <li><a href="data/articles.csv">机读索引 articles.csv</a></li>
@@ -543,12 +547,55 @@ def _inject(fp, depth):
         t = t.replace("</body>", f'<script src="{pre}assets/local.js"></script></body>')
     open(fp, "w", encoding="utf-8").write(t)
 
-# 1) 常驻前端资产（site_src/ 是源，assets/ 是产物；重生成不丢源文件）
-_src = os.path.join(REPO, "site_src")
-for _f in ["local.css", "local.js"]:
+# 0) 共用：本地 std 期望输出表（对拍数据 / IDE 评测表都用它）
+_exp_p = os.path.join(DATA, "std_expect.json")
+_exp = json.load(open(_exp_p, encoding="utf-8")) if os.path.exists(_exp_p) else {"题目": {}}
+
+# 1) 常驻前端资产（site_src/ 是代码仓的源文件，assets/ 是数据仓的产物；重生成不丢源）
+_src = os.path.join(CODE, "site_src")
+for _f in ["local.css", "local.js", "duipai.js", "JSCPP.es5.min.js"]:
     _p = os.path.join(_src, _f)
     if os.path.exists(_p):
         _sh.copyfile(_p, os.path.join(SITE, "assets", _f))
+# 1b) 两个仿洛谷风格的静态页面（对拍页 / 文章列表页）来自 site_src，随站点一起发布
+for _page_f in ["duipai.html", "articles.html"]:
+    _p = os.path.join(_src, _page_f)
+    if os.path.exists(_p):
+        _sh.copyfile(_p, os.path.join(SITE, _page_f))
+
+# 1c) 对拍数据（浏览器内 C++ 真跑）：从 std_expect.json 派生，语言无关的 输入→期望输出
+#     只取纯数值输入的题（JSCPP 能跑的基础 C++ 子集），每题至多 20 组，控制体积与耗时。
+import re as _re
+def _simple_input(_s):
+    return bool(_re.fullmatch(r"[\d\s\+\-\.eE]+", str(_s).strip()))
+_dp_rows = []
+for _pid, _v in _exp.get("题目", {}).items():
+    _cs = _v.get("cases", [])
+    if not _cs or not all(_simple_input(c["in"]) for c in _cs[:8]):
+        continue
+    _dp_rows.append({"pid": _pid, "title": _v.get("title", ""),
+                     "scope": _v.get("范围", ""),
+                     "cases": [{"in": c["in"].rstrip("\n"), "out": str(c["out"]).strip()}
+                               for c in _cs[:20]]})
+open(os.path.join(SITE, "assets", "duipai_data.js"), "w", encoding="utf-8").write(
+    "window.LL_DUIPAI=" + json.dumps(
+        {"说明": "浏览器内 C++(JSCPP) 真跑对拍用例，来自 std_expect.json",
+         "题目数": len(_dp_rows), "题目": _dp_rows}, ensure_ascii=False, separators=(",", ":")) + ";\n")
+print(" 对拍数据：", len(_dp_rows), "题可浏览器内真跑")
+
+# 1d) 文章列表数据（仿洛谷列表页）：从 articles.json 派生
+_art_rows = []
+for _a in articles:
+    _art_rows.append({"lid": _a.get("lid", ""), "pid": _a.get("problem", ""),
+                      "title": _a.get("title", ""), "cls": _a.get("class", ""),
+                      "batch": _a.get("batch", ""), "author": _a.get("author", ""),
+                      "note": _a.get("note", ""), "has_code": bool(_a.get("has_code")),
+                      "is_article": _a.get("is_article", ""), "page": _a.get("page", ""),
+                      "url": _a.get("original_url") or _a.get("url", ""),
+                      "dupai": _a.get("problem", "") in _exp.get("题目", {})})
+open(os.path.join(SITE, "assets", "articles_list.js"), "w", encoding="utf-8").write(
+    "window.LL_ARTICLES_LIST=" + json.dumps(
+        {"总数": len(_art_rows), "文章": _art_rows}, ensure_ascii=False, separators=(",", ":")) + ";\n")
 
 # 2) 数据脚本（内联，零 fetch）
 _adm = os.path.join(DATA, "self.json")
@@ -572,10 +619,8 @@ for L in hack_lines:
                    "expect": exp, "lid": lid_m.group(0) if lid_m else "",
                    "source": "甲类合法反例（题面内）", "hack": e2a[:90]})
 # 3b) 追加本地 std 期望表（自写独立正确解逐条跑出；不引用官方数据）
-_exp_p = os.path.join(DATA, "std_expect.json")
-if os.path.exists(_exp_p):
-    _exp = json.load(open(_exp_p, encoding="utf-8"))
-    for _pid, _v in _exp.get("题目", {}).items():
+if _exp.get("题目"):
+    for _pid, _v in _exp["题目"].items():
         for _i, _c in enumerate(_v["cases"][:12]):
             _cases.append({"label": "%s %s · std#%d" % (_pid, _v["title"], _i + 1),
                            "input": _c["in"].strip(), "expect": _c["out"],
@@ -662,7 +707,7 @@ open(os.path.join(SITE, "self.html"), "w", encoding="utf-8").write(_page(
     "本地操作 · 只认 token 不认人", "self", '<div id="ll-admin"></div>'))
 
 # 8) API 契约也做成可点开的报告页，并挂到首页资料清单
-_apip = os.path.join(REPO, "api", "API契约.md")
+_apip = os.path.join(CODE, "api", "API契约.md")
 if os.path.exists(_apip):
     _body = md2html(open(_apip, encoding="utf-8").read())
     open(os.path.join(SITE, "reports", "API契约.md.html"), "w", encoding="utf-8").write(

@@ -1,15 +1,18 @@
 name: 归档库网页 · GitHub Pages
 
 # 「那边也上线个网页，就是一个归档库之类的」
-# 把 site/ 发布成公开静态归档库；每次内容变化自动重生成（含引用署名）并部署。
-# 相对链接全部在 site/ 内，部署到 /luogu/ 子路径同样可达。
+# 把数据仓库 luogu-data 的 site/ 发布成公开静态归档库。
+# 2026-12 分库后：代码仓只含脚本，数据/站点产物在 sibling 仓库 luogu-data；
+# 本工作流把两仓 checkout 成同级目录，设 LUOGU_DATA 指向数据仓库，重生成后发布 luogu-data/site。
 on:
   push:
     branches: [main]
     paths:
       - 'site/**'
-      - '_build_site.py'
       - 'site_src/**'
+      - 'tools/**'
+      - '_build_site.py'
+      - 'luogu_data.py'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -31,10 +34,18 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: 检出仓库
+      - name: 检出代码仓
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
+          path: luogu
+
+      - name: 检出数据仓库（sibling）
+        uses: actions/checkout@v4
+        with:
+          repository: liuyiming2024/luogu-data
+          fetch-depth: 1
+          path: luogu-data
 
       - name: 准备 Python
         uses: actions/setup-python@v5
@@ -42,25 +53,41 @@ jobs:
           python-version: '3.11'
 
       - name: 生成来源署名与完整性签名
+        working-directory: ./luogu
+        env:
+          LUOGU_DATA: ${{ github.workspace }}/luogu-data
         run: python3 tools/provenance.py
 
       - name: 重生成离线归档站
+        working-directory: ./luogu
+        env:
+          LUOGU_DATA: ${{ github.workspace }}/luogu-data
         run: python3 _build_site.py
 
       - name: 校验每条都有原文链接与签名
+        env:
+          LUOGU_DATA: ${{ github.workspace }}/luogu-data
         run: |
           python3 - <<'PY'
-          import json
-          p = json.load(open("site/data/provenance.json", encoding="utf-8"))
-          a = json.load(open("site/data/articles.json", encoding="utf-8"))
+          import json, os
+          site = os.path.join(os.environ["LUOGU_DATA"], "site")
+          p = json.load(open(os.path.join(site, "data/provenance.json"), encoding="utf-8"))
+          a = json.load(open(os.path.join(site, "data/articles.json"), encoding="utf-8"))
           bad = [e["lid"] for e in p["entries"].values()
                  if not e["original_url"].startswith("http") or not e["citation"]]
           print("署名条目:", p["条目数"], "| 收录:", a["收录总数"], "| 缺项:", bad[:5])
           assert not bad, "存在缺原文链接/引用的条目"
           assert p["条目数"] == a["收录总数"], "署名与收录数不一致"
+          # 新增两个功能页必须在产物里
+          assert os.path.isfile(os.path.join(site, "duipai.html")), "缺对拍页"
+          assert os.path.isfile(os.path.join(site, "articles.html")), "缺文章列表页"
+          assert os.path.isfile(os.path.join(site, "assets/JSCPP.es5.min.js")), "缺C++运行时"
           PY
 
       - name: 基础设施审查与类对拍验证（防回归 · 不发网络请求）
+        working-directory: ./luogu
+        env:
+          LUOGU_DATA: ${{ github.workspace }}/luogu-data
         run: python3 tools/verify_infra.py --check
 
       - name: 配置 Pages
@@ -69,7 +96,7 @@ jobs:
       - name: 上传站点产物
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./site
+          path: ./luogu-data/site
 
       - name: 部署
         id: deployment
