@@ -69,7 +69,7 @@ def main():
         if "verifiable" in x: r["可逐字验证"] = x["verifiable"]
         if "url" in x: r["URL"] = x["url"]
         if x.get("content") or x.get("code"):
-            d = os.path.join(HERE, "data", "ingested")
+            d = os.path.join(_dr(), "site", "data", "ingested")  # 分库
             os.makedirs(d, exist_ok=True)
             json.dump({"lid": lid, "title": x.get("title", ""),
                        "content": x.get("content", ""), "code": x.get("code", "")},

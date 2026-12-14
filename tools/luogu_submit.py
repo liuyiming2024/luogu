@@ -18,11 +18,20 @@ Settings → Secrets / Variables。留空时只预览，不编造接口、不发
   - 403/429/5xx/「队列堵塞 / Request denied / 降级」→ 立即停止，失败不轰炸重试
   - 未确认 / 无凭据 / 无端点 → 强制 dry-run
 """
+# === luogu 分库适配：数据根（sibling luogu-data / LUOGU_DATA）===
+import os, sys
+_C = os.path.dirname(os.path.abspath(__file__))
+while not os.path.isfile(os.path.join(_C, "luogu_data.py")):
+    _P = os.path.dirname(_C)
+    if _P == _C: break
+    _C = _P
+if _C not in sys.path: sys.path.insert(0, _C)
+from luogu_data import data_root as _dr
 import os, sys, json, glob, time, random, hashlib, argparse, urllib.request, urllib.error
 from datetime import datetime, timezone
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(R, "site", "data", "outbox")
+OUT = os.path.join(_dr(), "site", "data", "outbox")  # 分库
 STATE = os.path.join(OUT, "_状态.json")
 STOP_MARK = ["队列堵塞", "Request denied", "policy_default_denied", "服务降级", "503", "429"]
 

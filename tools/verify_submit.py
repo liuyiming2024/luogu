@@ -13,11 +13,20 @@
 跑法：python3 tools/verify_submit.py
 临时文件用完即删；不向 luogu.com 发任何请求。
 """
+# === luogu 分库适配：数据根（sibling luogu-data / LUOGU_DATA）===
+import os, sys
+_C = os.path.dirname(os.path.abspath(__file__))
+while not os.path.isfile(os.path.join(_C, "luogu_data.py")):
+    _P = os.path.dirname(_C)
+    if _P == _C: break
+    _C = _P
+if _C not in sys.path: sys.path.insert(0, _C)
+from luogu_data import data_root as _dr
 import os, sys, json, time, threading, subprocess, tempfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(R, "site", "data", "outbox")
+OUT = os.path.join(_dr(), "site", "data", "outbox")  # 分库
 STATE = os.path.join(OUT, "_状态.json")
 TEST = os.path.join(OUT, "verify_tmp.json")
 SCRIPT = os.path.join(R, "tools", "luogu_submit.py")

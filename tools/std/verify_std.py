@@ -5,6 +5,15 @@
 每个变异实现都必须被抓到；若有变体被误放进候选，判 FAIL。
 零外网、零写入仓库（台账只在 std_pipeline 里生成）。
 """
+# === luogu 分库适配：数据根（sibling luogu-data / LUOGU_DATA）===
+import os, sys
+_C = os.path.dirname(os.path.abspath(__file__))
+while not os.path.isfile(os.path.join(_C, "luogu_data.py")):
+    _P = os.path.dirname(_C)
+    if _P == _C: break
+    _C = _P
+if _C not in sys.path: sys.path.insert(0, _C)
+from luogu_data import data_root as _dr
 import os, sys, json, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -109,7 +118,7 @@ def main():
           "BENCH" not in pids)
     # 第 17 条：题面进度 = STD 进度 + 每题配独立朴素算法
     import glob
-    REPO = os.path.dirname(os.path.dirname(HERE))
+    REPO = _dr()  # 分库
     prob_files = {os.path.basename(x)[:-5] for x in
                   glob.glob(os.path.join(REPO, "site", "data", "problems", "P*.json"))}
     # 队列会持续爬到新题面（auto-range），STD 必须逐题补，不能凭空做。
