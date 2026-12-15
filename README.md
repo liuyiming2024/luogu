@@ -16,6 +16,12 @@
 > 脚本经 `luogu_data.py` 自动定位 sibling 数据仓库，开箱即用；或用
 > `LUOGU_DATA=/path/to/luogu-data python3 <脚本>` 显式指定。所有读数据的脚本
 > 已适配 `data_root()`，无需手动改路径。
+>
+> **工作流位置**：会写数据的 4 个 CI（`crawl_tick`、`problem_first`、
+> `crawl_lowfreq`、`submit_to_luogu`）已迁至 **luogu-data 仓**的 `.github/workflows/`，
+> 用该仓 `GITHUB_TOKEN` 写数据；本仓只保留 `pages.yml`（发布归档站）与
+> `keepalive.yml`（刷新活动时钟）。下文历史段落中出现的
+> `.github/workflows/crawl_tick.yml` 等路径均指 luogu-data 仓中的同名工作流。
 
 ## 一眼看懂
 
