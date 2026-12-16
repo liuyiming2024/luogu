@@ -14,6 +14,10 @@ on:
       - '_build_site.py'
       - 'luogu_data.py'
       - '.github/workflows/pages.yml'
+  # 2026-12 分库后：数据类 CI 迁到 luogu-data 仓，其 site/ 更新不会再触发本仓
+  # push。定时重建让归档站最多滞后 6 小时反映数据仓库最新内容（无需跨仓凭据）。
+  schedule:
+    - cron: '17 1,7,13,19 * * *'
   workflow_dispatch:
 
 permissions:
