@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>洛谷凭据提取器 · 本地离线</title>
+<style>
+  :root{--bg:#f6f7f9;--card:#fff;--line:#e3e6ea;--ink:#1f2329;--sub:#646a73;
+        --brand:#ff5c38;--ok:#1a9c5b;--warn:#b26a00;--code:#f2f4f7}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:860px;margin:32px auto;padding:0 18px}
+  h1{font-size:22px;margin:0 0 6px}
+  .lead{color:var(--sub);margin:0 0 18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;
+        padding:20px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.03)}
+  .notice{background:#fff8e6;border:1px solid #ffdf8a;border-radius:10px;
+          padding:12px 14px;color:#7a4e00;font-size:13px;margin-bottom:18px}
+  .notice b{color:#8a3b00}
+  .drop{border:2px dashed #c9ced6;border-radius:10px;padding:26px;text-align:center;
+        color:var(--sub);cursor:pointer;transition:.15s;background:#fafbfc}
+  .drop.over{border-color:var(--brand);background:#fff4f0;color:var(--brand)}
+  .drop b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+  textarea{width:100%;min-height:110px;margin-top:12px;padding:10px 12px;
+           border:1px solid var(--line);border-radius:8px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;
+           resize:vertical;background:var(--code)}
+  .row{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+  button{border:0;border-radius:8px;padding:9px 16px;font-size:14px;cursor:pointer;transition:.15s}
+  .primary{background:var(--brand);color:#fff}
+  .primary:hover{filter:brightness(.94)}
+  .ghost{background:#eef0f3;color:var(--ink)}
+  .ghost:hover{background:#e4e7eb}
+  .field{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+  .field .k{font-weight:600;font-size:13px;display:flex;align-items:center;gap:8px}
+  .tag{background:#eef0f3;border-radius:5px;padding:1px 7px;font-size:11px;color:var(--sub);font-weight:400}
+  .val{font:12.5px/1.55 ui-monospace,Menlo,Consolas,monospace;background:var(--code);
+       border-radius:6px;padding:8px 10px;margin:8px 0;word-break:break-all;min-height:34px}
+  .val.mask{color:#9aa0a6}
+  .acts{display:flex;gap:8px}
+  .acts button{padding:6px 12px;font-size:12.5px}
+  .step{color:var(--sub);font-size:13px;margin:4px 0}
+  .step code{background:var(--code);border-radius:4px;padding:1px 6px;font-size:12.5px}
+  .ok{color:var(--ok);font-weight:600}
+  .hide{display:none}
+  #status{margin-top:10px;font-size:13px;color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>洛谷凭据提取器</h1>
+  <p class="lead">把浏览器导出的 HAR 拖进来（或粘贴文本），自动挑出填 GitHub Secret 要用的三个值。<b>全程本地运行，不联网、不上传。</b></p>
+
+  <div class="notice">
+    <b>安全提醒：</b>下面提取出的 Cookie / CSRF 等同于你的登录密码。只复制去填 GitHub Secret，
+    <b>不要发给任何人、不要贴进对话、不要提交进仓库</b>。用完记得清剪贴板。
+  </div>
+
+  <div class="card">
+    <div class="drop" id="drop">
+      <b>把 .har 文件拖到这里</b>
+      或者点击选择文件 · 也可直接粘贴 HAR 文本到下方
+      <input type="file" id="file" accept=".har,.json,.txt" class="hide">
+    </div>
+    <textarea id="har" placeholder='也可以把 HAR 的 JSON 文本粘贴到这里，例如 {"log":{"entries":[...]}}'></textarea>
+    <div class="row">
+      <button class="primary" id="parse">提取凭据</button>
+      <button class="ghost" id="clear">清空</button>
+      <span id="status"></span>
+    </div>
+  </div>
+
+  <div id="result" class="hide">
+    <div class="card">
+      <div class="step ok" id="found">已解析</div>
+      <div class="field">
+        <div class="k">LUOGU_SUBMIT_ENDPOINT <span class="tag">固定值，直接填</span></div>
+        <div class="val">https://www.luogu.com.cn/article/_newSubmit</div>
+        <div class="acts"><button class="ghost" data-copy="https://www.luogu.com.cn/article/_newSubmit">复制</button></div>
+      </div>
+      <div class="field">
+        <div class="k">LUOGU_UID <span class="tag">用户 ID</span></div>
+        <div class="val" id="v-uid"></div>
+        <div class="acts"><button class="ghost" data-copy="uid">复制</button></div>
+      </div>
+      <div class="field">
+        <div class="k">LUOGU_CSRF <span class="tag">X-CSRF-TOKEN 的值</span></div>
+        <div class="val mask" id="v-csrf"></div>
+        <div class="acts">
+          <button class="ghost" id="show-csrf">显示</button>
+          <button class="ghost" data-copy="csrf">复制值</button>
+        </div>
+      </div>
+      <div class="field">
+        <div class="k">LUOGU_COOKIE <span class="tag">整串 Cookie 的值</span></div>
+        <div class="val mask" id="v-cookie"></div>
+        <div class="acts">
+          <button class="ghost" id="show-cookie">显示</button>
+          <button class="ghost" data-copy="cookie">复制值</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="step"><b>接下来怎么填：</b></div>
+      <div class="step">1. 打开 <a href="https://github.com/liuyiming2024/luogu-data/settings/secrets/actions" target="_blank" rel="noopener">luogu-data → Actions Secrets</a></div>
+      <div class="step">2. 点 <code>New repository secret</code>，名字照上面填，值点"复制值"粘贴</div>
+      <div class="step">3. 验证码<b>不要</b>填进 Secret——它是动态的，走本地面板人工录入</div>
+      <div class="step">4. 填完回一句"填好了"，代码就可以开跑</div>
+    </div>
+  </div>
+</div>
+
+<script>
+var CREDS = {csrf:'', cookie:'', uid:''};
+
+function mask(v, keep){
+  if(!v) return '';
+  keep = keep || 6;
+  if(v.length <= keep*2) return '*'.repeat(v.length);
+  return v.slice(0,keep) + '…（共 '+v.length+' 字符，点"显示"查看）…' + v.slice(-keep);
+}
+
+function parseHAR(text){
+  var data;
+  try { data = JSON.parse(text); }
+  catch(e){
+    // 容错：截取第一个 { 到最后一个 }
+    var a=text.indexOf('{'), b=text.lastIndexOf('}');
+    if(a<0||b<=a) throw new Error('不是合法的 HAR / JSON 文本');
+    try { data=JSON.parse(text.slice(a,b+1)); }
+    catch(e2){ throw new Error('JSON 解析失败：'+e2.message); }
+  }
+  var entries = (data.log && data.log.entries) || data.entries || [];
+  var csrf='', cookie='', uid='';
+  for(var i=0;i<entries.length;i++){
+    var req = entries[i].request || {};
+    var url = req.url || '';
+    if(!/luogu\.com\.cn/.test(url)) continue;
+    var hs = req.headers || [];
+    for(var j=0;j<hs.length;j++){
+      var n = String(hs[j].name||'').toLowerCase();
+      var v = hs[j].value || '';
+      if((n==='x-csrf-token'||n==='csrf-token'||n==='xsrf-token') && !csrf) csrf=v;
+      if(n==='cookie' && v && v.length>cookie.length) cookie=v;
+      if(n==='x-luogu-uid' && v) uid=v;
+    }
+    // 兼容 HAR 里 cookie 以数组形式给出
+    var cs = req.cookies || [];
+    if(!cookie && cs.length){
+      cookie = cs.map(function(c){return c.name+'='+c.value;}).join('; ');
+    }
+  }
+  // 从整段文本兜底找 uid
+  if(!uid){
+    var m = text.match(/"uid"\s*:\s*"?(\d{4,})"?/i) || text.match(/uid=(\d{4,})/i);
+    if(m) uid=m[1];
+  }
+  // 从 cookie 里找 uid
+  if(!uid && cookie){
+    var m2 = cookie.match(/(?:^|;\s*)uid=(\d{4,})/i);
+    if(m2) uid=m2[1];
+  }
+  return {csrf:csrf, cookie:cookie, uid:uid, entries:entries.length};
+}
+
+function show(){
+  document.getElementById('v-csrf').textContent = mask(CREDS.csrf, 6);
+  document.getElementById('v-cookie').textContent = mask(CREDS.cookie, 10);
+  document.getElementById('v-uid').textContent = CREDS.uid || '（未找到，可从个人主页 URL 复制）';
+  document.getElementById('v-csrf').className = 'val mask';
+  document.getElementById('v-cookie').className = 'val mask';
+  document.getElementById('result').classList.remove('hide');
+}
+
+function doParse(){
+  var text = document.getElementById('har').value.trim();
+  var st = document.getElementById('status');
+  if(!text){ st.textContent='请先拖入 HAR 文件或粘贴文本'; return; }
+  try{
+    var r = parseHAR(text);
+    CREDS = {csrf:r.csrf, cookie:r.cookie, uid:r.uid};
+    document.getElementById('found').textContent =
+      '已解析 '+r.entries+' 条请求 · CSRF '+(r.csrf?'✓':'✗')+
+      ' · Cookie '+(r.cookie?'✓':'✗')+' · UID '+(r.uid?'✓':'未找到');
+    show();
+    st.textContent='完成';
+  }catch(err){ st.textContent='解析失败：'+err.message; }
+}
+
+function copyText(t){
+  var ta=document.createElement('textarea');
+  ta.value=t; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); }catch(e){}
+  document.body.removeChild(ta);
+}
+
+document.getElementById('parse').addEventListener('click', doParse);
+document.getElementById('clear').addEventListener('click', function(){
+  document.getElementById('har').value='';
+  document.getElementById('status').textContent='';
+  document.getElementById('result').classList.add('hide');
+  CREDS={csrf:'',cookie:'',uid:''};
+});
+
+var drop=document.getElementById('drop'), file=document.getElementById('file');
+drop.addEventListener('click', function(){file.click();});
+file.addEventListener('change', function(){
+  if(!file.files[0]) return;
+  var fr=new FileReader();
+  fr.onload=function(){
+    document.getElementById('har').value=String(fr.result||'');
+    document.getElementById('status').textContent='已载入 '+file.files[0].name+'，点"提取凭据"';
+  };
+  fr.readAsText(file.files[0]);
+});
+['dragenter','dragover'].forEach(function(ev){
+  drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add('over');});
+});
+['dragleave','drop'].forEach(function(ev){
+  drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove('over');});
+});
+drop.addEventListener('drop',function(e){
+  var f=e.dataTransfer.files && e.dataTransfer.files[0];
+  if(!f) return;
+  var fr=new FileReader();
+  fr.onload=function(){
+    document.getElementById('har').value=String(fr.result||'');
+    document.getElementById('status').textContent='已载入 '+f.name+'，点"提取凭据"';
+  };
+  fr.readAsText(f);
+});
+
+document.getElementById('show-csrf').addEventListener('click',function(){
+  var el=document.getElementById('v-csrf');
+  if(el.className.indexOf('mask')>=0){el.textContent=CREDS.csrf||'（空）';el.className='val';this.textContent='隐藏';}
+  else{el.textContent=mask(CREDS.csrf,6);el.className='val mask';this.textContent='显示';}
+});
+document.getElementById('show-cookie').addEventListener('click',function(){
+  var el=document.getElementById('v-cookie');
+  if(el.className.indexOf('mask')>=0){el.textContent=CREDS.cookie||'（空）';el.className='val';this.textContent='隐藏';}
+  else{el.textContent=mask(CREDS.cookie,10);el.className='val mask';this.textContent='显示';}
+});
+document.querySelectorAll('[data-copy]').forEach(function(b){
+  b.addEventListener('click',function(){
+    var k=this.getAttribute('data-copy');
+    var v = k==='csrf'?CREDS.csrf : k==='cookie'?CREDS.cookie : CREDS.uid;
+    if(!v){document.getElementById('status').textContent='该值为空，无法复制';return;}
+    copyText(v);
+    var old=this.textContent; this.textContent='已复制 ✓';
+    setTimeout(function(){b.textContent=old;},1200);
+  });
+});
+</script>
+</body>
+</html>
