@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>验证码批量识别面板 · 本地离线</title>
+<style>
+  :root{--bg:#f6f7f9;--card:#fff;--line:#e3e6ea;--ink:#1f2329;--sub:#646a73;
+        --brand:#ff5c38;--ok:#1a9c5b;--code:#f2f4f7}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:1080px;margin:28px auto;padding:0 18px}
+  h1{font-size:21px;margin:0 0 6px}
+  .lead{color:var(--sub);margin:0 0 18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;
+        padding:18px 20px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.03)}
+  .notice{background:#fff8e6;border:1px solid #ffdf8a;border-radius:10px;
+          padding:12px 14px;color:#7a4e00;font-size:13px;margin-bottom:18px}
+  .pick{border:2px dashed #c9ced6;border-radius:10px;padding:24px;text-align:center;
+        color:var(--sub);cursor:pointer;background:#fafbfc}
+  .pick b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+  input[type=file]{display:none}
+  .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+  button{border:0;border-radius:8px;padding:9px 16px;font-size:14px;cursor:pointer}
+  .primary{background:var(--brand);color:#fff}
+  .ghost{background:#eef0f3;color:var(--ink)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:16px}
+  .cell{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff}
+  .cell img{width:100%;height:76px;object-fit:contain;background:var(--code);border-radius:6px;display:block}
+  .cell .id{font:11.5px ui-monospace,Menlo,Consolas,monospace;color:var(--sub);
+            margin:6px 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cell input{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;
+              font:14px ui-monospace,Menlo,Consolas,monospace;text-align:center;letter-spacing:2px;text-transform:lowercase}
+  .cell input:focus{outline:2px solid #ffd0c4;border-color:var(--brand)}
+  #status{color:var(--sub);font-size:13px;margin-top:10px}
+  .step{color:var(--sub);font-size:13px;margin:4px 0}
+  .step code{background:var(--code);border-radius:4px;padding:1px 6px;font-size:12.5px}
+  .ok{color:var(--ok);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>验证码批量识别面板</h1>
+  <p class="lead">配合 <code>luogu_submit.py --fetch-captcha</code> 生成的验证码图片使用：选中验证码目录，肉眼填完，一键导出答案清单。</p>
+
+  <div class="notice">
+    <b>说明：</b>验证码需要你本人肉眼识别（不做 OCR 自动破解）。本页纯本地运行，图片和答案都只在你电脑里，不联网、不上传。
+  </div>
+
+  <div class="card">
+    <label class="pick" for="dir">
+      <b>点这里选择验证码文件夹</b>
+      选择 <code>outbox/captcha/</code> 目录（里面是 <code>&lt;条目id&gt;.png</code> 图片）
+      <input type="file" id="dir" webkitdirectory directory multiple>
+    </label>
+    <div class="toolbar">
+      <button class="ghost" id="export">导出答案清单</button>
+      <button class="ghost" id="clear">清空</button>
+      <span id="status"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="step ok" id="hint">尚未选择文件夹</div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div class="card">
+    <div class="step"><b>导出后怎么用：</b></div>
+    <div class="step">1. 导出的 <code>captcha_answers.json</code> 放到 <code>outbox/captcha/</code> 目录</div>
+    <div class="step">2. 运行 <code>python3 tools/luogu_submit.py --apply-captcha</code> 批量带答案提交</div>
+    <div class="step">3. 验证码一次性、有时效；取图后尽快填完提交，过期需重新取图</div>
+  </div>
+</div>
+
+<script>
+var ITEMS = [];  // [{id, dataUrl}]
+
+function render(){
+  var grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  ITEMS.forEach(function(it, idx){
+    var cell = document.createElement('div'); cell.className='cell';
+    var img = document.createElement('img'); img.src=it.dataUrl; img.alt=it.id;
+    var id = document.createElement('div'); id.className='id'; id.textContent=it.id; id.title=it.id;
+    var inp = document.createElement('input');
+    inp.type='text'; inp.maxLength=8; inp.placeholder='验证码';
+    inp.setAttribute('data-idx', idx);
+    inp.addEventListener('input', function(){ ITEMS[Number(this.getAttribute('data-idx'))].answer=this.value.trim(); });
+    cell.appendChild(img); cell.appendChild(id); cell.appendChild(inp);
+    grid.appendChild(cell);
+  });
+  document.getElementById('hint').textContent =
+    ITEMS.length ? '已载入 '+ITEMS.length+' 张验证码，请逐一填写' : '尚未选择文件夹';
+}
+
+document.getElementById('dir').addEventListener('change', function(e){
+  var files = Array.prototype.slice.call(e.target.files || []);
+  files = files.filter(function(f){return /\.(png|jpe?g|gif|webp)$/i.test(f.name);})
+               .sort(function(a,b){return a.name.localeCompare(b.name);});
+  ITEMS = [];
+  var done = 0;
+  if(!files.length){ document.getElementById('status').textContent='目录里没找到图片'; render(); return; }
+  files.forEach(function(f, i){
+    var fr = new FileReader();
+    fr.onload = function(){
+      var id = f.name.replace(/\.(png|jpe?g|gif|webp)$/i,'');
+      ITEMS[i] = {id:id, dataUrl:String(fr.result), answer:''};
+      done++;
+      document.getElementById('status').textContent = '读取中 '+done+'/'+files.length;
+      if(done===files.length){ ITEMS=ITEMS.filter(Boolean); render(); document.getElementById('status').textContent='就绪'; }
+    };
+    fr.readAsDataURL(f);
+  });
+});
+
+document.getElementById('export').addEventListener('click', function(){
+  var answers = {};
+  var missing = 0;
+  ITEMS.forEach(function(it){ if(it.answer) answers[it.id]=it.answer; else missing++; });
+  if(!Object.keys(answers).length){ document.getElementById('status').textContent='还没有填任何验证码'; return; }
+  var payload = {
+    '_说明': '验证码答案清单，由本地识别面板导出；一次性、有时效，请尽快提交',
+    '生成时间': new Date().toISOString(),
+    '已填': Object.keys(answers).length,
+    '未填': missing,
+    '答案': answers
+  };
+  var blob = new Blob([JSON.stringify(payload,null,2)], {type:'application/json'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'captcha_answers.json';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  document.getElementById('status').textContent = '已导出 '+Object.keys(answers).length+' 条答案';
+});
+
+document.getElementById('clear').addEventListener('click', function(){
+  ITEMS=[]; render(); document.getElementById('status').textContent='';
+  document.getElementById('dir').value='';
+});
+</script>
+</body>
+</html>

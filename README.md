@@ -154,6 +154,39 @@ Markdown 评论 + 算术验证码 / 三态身份 / 编译环境内置下载 / �
 
 **本人自行确认、自行承担全部后果。** 仓库内不含任何账号、cookie 或令牌。
 
+### 真实发文接口适配 + 本地批量验证码（对齐洛谷当前页面）
+
+代提交脚本已对齐洛谷真实发文链路（来自浏览器 HAR，非编造内部 API）：
+
+| 环节 | 真实接口 | 说明 |
+|---|---|---|
+| 发文 | `POST https://www.luogu.com.cn/article/_newSubmit` | payload：`title` / `category` / `content` / `solutionFor` / `status` / `top` / `captcha` |
+| 取验证码 | `GET https://www.luogu.com.cn/lg4/captcha?_t=<毫秒时间戳>` | 图片与登录会话 Cookie 绑定，**一次性、有时效** |
+| 验证码失败 | HTTP 400 `CaptchaChallengeException` | 脚本标记「待验证码」并**立即停止**，不轰炸重试、不自动破解 |
+
+**不做 OCR 自动绕过验证码**（平台规则 + 风控风险）。验证码由本人肉眼识别，做成本地批量流程：
+
+```bash
+# 1) 批量取验证码图片到 site/data/outbox/captcha/<条目id>.png
+python3 tools/luogu_submit.py --fetch-captcha --kind publish_article
+
+# 2) 浏览器打开 tools/captcha_panel.html → 选 captcha 目录 → 肉眼填 → 导出 captcha_answers.json
+#    （放到 site/data/outbox/captcha/ 目录）
+
+# 3) 批量带答案提交（答案一次性、有时效，取图后尽快完成）
+python3 tools/luogu_submit.py --apply-captcha --kind publish_article
+```
+
+辅助工具：
+
+- `tools/extract_creds.html`：本地离线，把浏览器导出的 HAR 拖进去，自动挑出 `X-CSRF-TOKEN` / `Cookie` / `UID`，一键复制填 Secret。**不联网、不上传、不打印到对话**。
+- 多账号轮换：`--cookies <清单.json>`，数组格式 `[{"name":"A","cookie":"...","csrf":"...","uid":"..."}]`，脚本按顺序轮换、各自低频计数。
+- `--ocr`：实验性本地识别（需 `pytesseract`），**失败即回退人工**，不保证正确率。
+
+**验证码值不填 Secret**（动态）；Secret 只放固定的 `LUOGU_COOKIE` / `LUOGU_CSRF` / `LUOGU_UID` / `LUOGU_SUBMIT_ENDPOINT`。完整操作步骤见 `tools/真实提交操作手册.md`。
+
+验证：`python3 tools/verify_submit.py`（18 项，含真实 payload 字段、验证码即停、cookie 轮换，全程零外网）。
+
 详见 `00_总览/帮助手册.md` 5c、`00_总览/架构可达性测试报告.md`、`api/API契约.md`。
 
 ## 兜底 · 本人自行上传 token、自己授权（第 14 条）
