@@ -5,10 +5,13 @@
 凭据全部从环境变量读，**绝不写进仓库、绝不打印、绝不硬编码**：
   LUOGU_COOKIE / LUOGU_CSRF / LUOGU_UID / LUOGU_SUBMIT_ENDPOINT / LUOGU_IDE_ENDPOINT
 
-接口适配（对齐真实 HAR）：
-  - 文章发布走 POST /article/_newSubmit，payload 字段为
-    title / category / content / solutionFor / status / top / captcha
-  - 验证码从 GET /lg4/captcha 取图，跟会话 Cookie 绑定、一次性、有时效
+接口适配（对齐真实浏览器请求，非编造内部 API）：
+  - 新建文章 POST /article/_newSubmit；编辑文章 POST /article/<lid>/editSubmit
+    真实 body 仅 6 字段：title / category / content / solutionFor / status / top
+    必带头：x-csrf-token、x-requested-with: XMLHttpRequest、Origin、Referer、Cookie
+  - captcha 不属于这个 body；验证码由 GET /lg4/captcha 单独校验（图与会话 Cookie
+    绑定、一次性、有时效）。仅服务端返回验证码挑战时才按 --captcha/--apply-captcha
+    补入，避免污染编辑接口的真实 body。
   - 提交遇 400 CaptchaChallengeException → 标记「待验证码」并停止，不轰炸重试
   - 不做 OCR 自动破解（可选 --ocr 仅实验，失败回退人工）
 
@@ -127,9 +130,12 @@ def real_submit(it, ep, cookie, csrf, uid, captcha=None):
     body = build_payload(it, captcha)
     data = json.dumps(body, ensure_ascii=False).encode()
     h = {"Content-Type": "application/json; charset=utf-8",
-         "User-Agent": "Mozilla/5.0 (local-archive-submit)",
+         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                       "(KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36 Edg/157.0.0.0",
          "Referer": "https://www.luogu.com/",
-         "Accept": "application/json, text/plain, */*"}
+         "Origin": "https://www.luogu.com.cn",
+         "Accept": "application/json, text/plain, */*",
+         "X-Requested-With": "XMLHttpRequest"}
     if cookie: h["Cookie"] = cookie
     if csrf: h["x-csrf-token"] = csrf
     if uid: h["x-luogu-uid"] = uid

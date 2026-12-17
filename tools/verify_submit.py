@@ -50,7 +50,9 @@ class Fake(BaseHTTPRequestHandler):
         body = json.loads(self.rfile.read(n).decode("utf-8"))
         rec = {"path": self.path, "body": body,
                "cookie": self.headers.get("Cookie", ""),
-               "csrf": bool(self.headers.get("x-csrf-token"))}
+               "csrf": bool(self.headers.get("x-csrf-token")),
+               "xrw": self.headers.get("X-Requested-With", ""),
+               "origin": self.headers.get("Origin", "")}
         received.append(rec)
         # 挑战端点：第一次（无 captcha）返回 400，带 captcha 返回 200
         if self.path.startswith("/challenge") and not body.get("captcha"):
@@ -158,6 +160,9 @@ def main():
               "kind" not in body and "lid" not in body)
         check("文章提交：状态「已提交」",
               st["结果"][0]["state"] == "已提交")
+        check("文章请求：带真实 XHR 头（X-Requested-With/Origin）",
+              received[0].get("xrw") == "XMLHttpRequest" and
+              received[0].get("origin") == "https://www.luogu.com.cn")
 
         # ---- 6 验证码挑战 → 待验证码、立即停 ----
         received.clear(); challenge_seen["n"] = 0
