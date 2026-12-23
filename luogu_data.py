@@ -10,7 +10,7 @@
 
 数据根解析顺序（第一个命中即返回）
   1. 环境变量 LUOGU_DATA：显式指定数据仓库根目录（最可靠，推荐 CI/脚本用）
-  2. sibling 仓库 ../luogu-data（两个仓库 checkout 成同级目录时）
+  2. sibling 仓库 ../luogu-data，或公开数据库 ../public-archive/luogu-data（子目录布局）
   3. 本仓库根（老布局兼容：数据仍在同仓内时）
 
 用法
@@ -53,6 +53,11 @@ def data_root(start=None):
         cand2 = os.path.join(anc, "luogu-data")
         if _looks_like_data_root(cand2):
             return cand2
+        # 公开数据库布局：数据仓作为 public-archive 的子目录
+        for c in (os.path.join(anc, "..", "public-archive", "luogu-data"),
+                  os.path.join(anc, "public-archive", "luogu-data")):
+            if _looks_like_data_root(c):
+                return c
     # 3) 老布局兜底：数据在本仓库内
     for anc in chain:
         if _looks_like_data_root(anc):
