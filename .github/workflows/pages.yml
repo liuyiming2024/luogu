@@ -1,9 +1,10 @@
 name: 归档库网页 · GitHub Pages
 
 # 「那边也上线个网页，就是一个归档库之类的」
-# 把数据仓库 luogu-data 的 site/ 发布成公开静态归档库。
-# 2026-12 分库后：代码仓只含脚本，数据/站点产物在 sibling 仓库 luogu-data；
-# 本工作流把两仓 checkout 成同级目录，设 LUOGU_DATA 指向数据仓库，重生成后发布 luogu-data/site。
+# 把公开数据库 public-archive 下 luogu-data/ 子目录的 site/ 发布成公开静态归档库。
+# 代码仓只含脚本，数据/站点产物在 public-archive 的 luogu-data/ 子目录；
+# 本工作流检出代码仓与公开数据库，设 LUOGU_DATA 指向 public-archive/luogu-data，重生成后发布其 site/；
+# 不再依赖发布时把两仓拼成同级目录。
 on:
   push:
     branches: [main]
@@ -14,7 +15,7 @@ on:
       - '_build_site.py'
       - 'luogu_data.py'
       - '.github/workflows/pages.yml'
-  # 2026-12 分库后：数据类 CI 迁到 luogu-data 仓，其 site/ 更新不会再触发本仓
+  # 数据写入 CI 在公开数据库侧，其 site/ 更新不会再触发本仓
   # push。定时重建让归档站最多滞后 6 小时反映数据仓库最新内容（无需跨仓凭据）。
   schedule:
     - cron: '17 1,7,13,19 * * *'
@@ -44,12 +45,12 @@ jobs:
           fetch-depth: 1
           path: luogu
 
-      - name: 检出数据仓库（sibling）
+      - name: 检出公开数据库（含数据子目录）
         uses: actions/checkout@v4
         with:
-          repository: liuyiming2024/luogu-data
+          repository: liuyiming2024/public-archive
           fetch-depth: 1
-          path: luogu-data
+          path: public-archive
 
       - name: 准备 Python
         uses: actions/setup-python@v5
@@ -59,18 +60,18 @@ jobs:
       - name: 生成来源署名与完整性签名
         working-directory: ./luogu
         env:
-          LUOGU_DATA: ${{ github.workspace }}/luogu-data
+          LUOGU_DATA: ${{ github.workspace }}/public-archive/luogu-data
         run: python3 tools/provenance.py
 
       - name: 重生成离线归档站
         working-directory: ./luogu
         env:
-          LUOGU_DATA: ${{ github.workspace }}/luogu-data
+          LUOGU_DATA: ${{ github.workspace }}/public-archive/luogu-data
         run: python3 _build_site.py
 
       - name: 校验每条都有原文链接与签名
         env:
-          LUOGU_DATA: ${{ github.workspace }}/luogu-data
+          LUOGU_DATA: ${{ github.workspace }}/public-archive/luogu-data
         run: |
           python3 - <<'PY'
           import json, os
@@ -91,7 +92,7 @@ jobs:
       - name: 基础设施审查与类对拍验证（防回归 · 不发网络请求）
         working-directory: ./luogu
         env:
-          LUOGU_DATA: ${{ github.workspace }}/luogu-data
+          LUOGU_DATA: ${{ github.workspace }}/public-archive/luogu-data
         run: python3 tools/verify_infra.py --check
 
       - name: 配置 Pages
@@ -100,7 +101,7 @@ jobs:
       - name: 上传站点产物
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./luogu-data/site
+          path: ./public-archive/luogu-data/site
 
       - name: 部署
         id: deployment
