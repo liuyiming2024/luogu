@@ -26,8 +26,8 @@ jobs:
           mkdir -p 02_文章编号索引
           printf '# 定时工作流保活心跳\n\n最近一次：%s\n\n> 仅刷新「仓库活动」时钟，不爬取、不触碰洛谷、不改动任何归档内容。\n> 依据：公开仓库 60 天无活动会自动禁用 schedule 工作流，且 cron 自身运行不算活动。\n' \
             "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > 02_文章编号索引/_heartbeat.md
-          git config user.name "luogu-crawler[bot]"
-          git config user.email "luogu-crawler[bot]@users.noreply.github.com"
+          git config user.name "AI"
+          git config user.email "ai@users.noreply.github.com"
           git add -- 02_文章编号索引/_heartbeat.md
           if git diff --cached --quiet; then
             echo "心跳无变化"
